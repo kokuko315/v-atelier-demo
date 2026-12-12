@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator's Cute Neon Atelier | ネット活動特化デザインアトリエ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: { atelier: {
+      bg:'#0f0e17', card:'#1a1829', border:'#2e2a4a',
+      pink:'#FF4D94', mint:'#00F5D4', purple:'#9D4EDD', yellow:'#FFD166',
+      text:'#f0f0f5', muted:'#9a9ab0' } },
+    fontFamily: { sans: ['Inter','system-ui','-apple-system','sans-serif'] }
+  } }
+}
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  body { background:#0f0e17; color:#f0f0f5; font-family:'Inter',system-ui,-apple-system,sans-serif; user-select:none; }
+  input, textarea { user-select:text; }
+  .glass-panel { background:rgba(26,24,41,.85); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(157,78,221,.3); }
+  .glass-btn { background:rgba(35,32,56,.85); border:1px solid rgba(255,77,148,.3); transition:all .2s cubic-bezier(.4,0,.2,1); }
+  .glass-btn:hover { border-color:#FF4D94; box-shadow:0 0 14px rgba(255,77,148,.45); transform:translateY(-2px); }
+  .glass-btn-mint:hover { border-color:#00F5D4 !important; box-shadow:0 0 14px rgba(0,245,212,.45) !important; }
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:#0f0e17; }
+  ::-webkit-scrollbar-thumb { background:#2e2a4a; border-radius:9999px; }
+  ::-webkit-scrollbar-thumb:hover { background:#9D4EDD; }
+  .no-scrollbar::-webkit-scrollbar { display:none; }
+  .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+  @keyframes subtlePulse { 0%,100%{opacity:.9;transform:scale(1)} 50%{opacity:1;transform:scale(1.03)} }
+  .animate-subtle { animation:subtlePulse 3.5s infinite ease-in-out; }
+  @keyframes gachaSpin { 0%{transform:rotate(0) scale(.8)} 50%{transform:rotate(180deg) scale(1.15)} 100%{transform:rotate(360deg) scale(1)} }
+  .animate-gacha { animation:gachaSpin .7s ease-in-out infinite; }
+  .drawer-slide { transition:transform .3s cubic-bezier(.4,0,.2,1); }
+  #stageHost { touch-action:none; background-image:linear-gradient(45deg,#1a1829 25%,transparent 25%),linear-gradient(-45deg,#1a1829 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a1829 75%),linear-gradient(-45deg,transparent 75%,#1a1829 75%); background-size:20px 20px; background-position:0 0,0 10px,10px -10px,-10px 0; }
+  #stageHost > svg, .thumb-box svg { width:100%; height:100%; display:block; }
+  #toast { transition:opacity .25s, transform .25s; }
+  input[type=range] { -webkit-appearance:none; appearance:none; background:#0f0e17; border-radius:9999px; height:8px; }
+  input[type=range]:disabled, button:disabled { opacity:.35; cursor:not-allowed; }
+</style>
+</head>
+<body class="h-screen flex flex-col justify-between overflow-hidden text-sm">
+
+<!-- Header -->
+<header class="glass-panel sticky top-0 z-40 px-3 py-1.5 flex items-center justify-between border-b border-atelier-purple/30 shrink-0">
+  <div class="flex items-center gap-2">
+    <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-atelier-purple via-atelier-pink to-atelier-mint flex items-center justify-center shadow-md shadow-atelier-pink/30">
+      <i class="fa-solid fa-wand-magic-sparkles text-atelier-bg text-xs font-bold"></i>
+    </div>
+    <div>
+      <h1 class="font-black text-sm tracking-wider bg-gradient-to-r from-atelier-pink via-atelier-mint to-atelier-yellow bg-clip-text text-transparent leading-none">Creator's Neon Atelier</h1>
+      <p class="text-[9px] text-atelier-muted leading-tight hidden sm:block">商用フリー・超かわVtuber＆キャラメイカー</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 bg-atelier-bg/90 border border-amber-400/40 px-2 py-0.5 rounded-full text-[11px] font-semibold shadow-inner">
+      <i class="fa-solid fa-coins text-amber-400 text-xs"></i>
+      <span id="coinCount" class="text-amber-300 font-bold">500</span> <span class="text-[9px] text-atelier-muted">Coin</span>
+      <button onclick="addBonusCoins()" title="ボーナスコインGET" class="ml-0.5 text-[9px] bg-amber-400/20 text-amber-300 px-1 rounded border border-amber-400/30 hover:bg-amber-400 hover:text-black transition-all">+100</button>
+    </div>
+    <div class="hidden sm:flex px-2 py-0.5 rounded-full bg-pink-500/10 border border-pink-500/40 text-pink-400 text-[10px] font-bold items-center gap-1">
+      <span class="w-1.5 h-1.5 rounded-full bg-pink-400 animate-ping"></span>商用OK
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 relative overflow-hidden flex flex-col">
+
+  <!-- ===== HOME ===== -->
+  <section id="view-home" class="view-panel h-full overflow-y-auto p-4 md:p-8 max-w-5xl mx-auto w-full space-y-6">
+    <div class="relative rounded-3xl p-6 md:p-8 overflow-hidden border border-atelier-purple/40 bg-gradient-to-br from-atelier-card via-atelier-purple/20 to-atelier-bg shadow-2xl">
+      <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-atelier-pink/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-10 -top-10 w-64 h-64 bg-atelier-mint/20 rounded-full blur-3xl pointer-events-none"></div>
+      <span class="inline-block px-3 py-1 bg-atelier-pink/20 border border-atelier-pink/50 text-atelier-pink font-bold text-xs rounded-full mb-3">✨ 夢かわいいキャラが即作れる！</span>
+      <h2 class="text-2xl md:text-4xl font-extrabold text-white leading-tight mb-3">
+        最高に「かわいい」私になれる。<br>
+        <span class="bg-gradient-to-r from-atelier-pink via-atelier-mint to-atelier-yellow bg-clip-text text-transparent">立ち絵・アイコン・バナー・サムネ</span>まで一気に準備完了！
+      </h2>
+      <p class="text-atelier-muted text-xs md:text-sm max-w-2xl mb-6 leading-relaxed">
+        キャラを作って保存すれば、サムネやバナーにワンタップで呼び出して文字を乗せるだけ。コインで素材ガチャを回して限定パーツもゲットしよう！
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button onclick="openCreate('vtuber')" class="group p-4 rounded-2xl glass-btn text-left flex items-center gap-3 border-atelier-pink/40">
+          <div class="w-10 h-10 rounded-xl bg-atelier-pink/20 flex items-center justify-center text-atelier-pink text-xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-cat"></i></div>
+          <div><h3 class="font-bold text-white text-sm group-hover:text-atelier-pink transition-colors">VTuberになる！</h3><p class="text-[10px] text-atelier-muted">ケモミミ・立ち絵制作</p></div>
+        </button>
+        <button onclick="switchTab('store')" class="group p-4 rounded-2xl glass-btn text-left flex items-center gap-3 border-amber-400/40">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/20 flex items-center justify-center text-amber-300 text-xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-gift"></i></div>
+          <div><h3 class="font-bold text-white text-sm group-hover:text-amber-300 transition-colors">素材ガチャを引く！</h3><p class="text-[10px] text-atelier-muted">レアパーツをゲット</p></div>
+        </button>
+        <button onclick="openTypeModal()" class="group p-4 rounded-2xl glass-btn text-left flex items-center gap-3 border-atelier-mint/40">
+          <div class="w-10 h-10 rounded-xl bg-atelier-mint/20 flex items-center justify-center text-atelier-mint text-xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-heart"></i></div>
+          <div><h3 class="font-bold text-white text-sm group-hover:text-atelier-mint transition-colors">何をつくる？</h3><p class="text-[10px] text-atelier-muted">アイコン・バナー・サムネ</p></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="glass-panel p-5 rounded-2xl border border-atelier-border flex items-center justify-between gap-4 cursor-pointer hover:border-atelier-purple transition-all" onclick="openTutorialModal()">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-full bg-atelier-purple/30 text-atelier-pink flex items-center justify-center font-bold text-xl">🎀</div>
+        <div><h4 class="font-bold text-white text-sm">🔰 はじめてガイド</h4><p class="text-xs text-atelier-muted">キャラ保存→サムネ・バナー作成の流れ</p></div>
+      </div>
+      <span class="text-xs px-3 py-1.5 bg-atelier-card border border-atelier-border rounded-lg text-atelier-muted">開く</span>
+    </div>
+
+    <div>
+      <h3 class="font-bold text-sm text-atelier-muted mb-3 flex items-center gap-2"><i class="fa-solid fa-wand-sparkles text-atelier-pink"></i> 人気のスタイルプリセット</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div onclick="applyPreset('yumekawa')" class="glass-panel p-3 rounded-2xl hover:border-atelier-pink transition-all cursor-pointer group">
+          <div class="h-28 rounded-xl bg-gradient-to-b from-pink-950 to-purple-950 flex items-center justify-center text-4xl mb-2 group-hover:scale-105 transition-transform">🦄🎀</div>
+          <p class="font-bold text-xs text-white">ゆめかわアイドル</p><p class="text-[10px] text-atelier-muted">パステル×うさ耳</p>
+        </div>
+        <div onclick="applyPreset('angel')" class="glass-panel p-3 rounded-2xl hover:border-atelier-mint transition-all cursor-pointer group">
+          <div class="h-28 rounded-xl bg-gradient-to-b from-sky-950 to-indigo-950 flex items-center justify-center text-4xl mb-2 group-hover:scale-105 transition-transform">👼✨</div>
+          <p class="font-bold text-xs text-white">エンジェルスタイル</p><p class="text-[10px] text-atelier-muted">天使の輪＆白ドレス</p>
+        </div>
+        <div onclick="applyPreset('cyber_cat')" class="glass-panel p-3 rounded-2xl hover:border-atelier-purple transition-all cursor-pointer group">
+          <div class="h-28 rounded-xl bg-gradient-to-b from-purple-950 to-slate-950 flex items-center justify-center text-4xl mb-2 group-hover:scale-105 transition-transform">🐾🎧</div>
+          <p class="font-bold text-xs text-white">サイバーネコ耳</p><p class="text-[10px] text-atelier-muted">ネオン×ヘッドセット</p>
+        </div>
+        <div onclick="applyPreset('gothic')" class="glass-panel p-3 rounded-2xl hover:border-pink-500 transition-all cursor-pointer group">
+          <div class="h-28 rounded-xl bg-gradient-to-b from-rose-950 to-black flex items-center justify-center text-4xl mb-2 group-hover:scale-105 transition-transform">🖤🦇</div>
+          <p class="font-bold text-xs text-white">ゴシックロリータ</p><p class="text-[10px] text-atelier-muted">ダークかわ（所持パーツで自動代替）</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CREATE ===== -->
+  <section id="view-create" class="view-panel h-full flex flex-col md:flex-row overflow-hidden hidden relative">
+
+    <div class="md:hidden flex items-center justify-between p-2 bg-atelier-card/90 border-b border-atelier-border z-20 shrink-0">
+      <button onclick="toggleDrawer('leftDrawer')" class="px-3 py-1.5 rounded-xl bg-atelier-pink/20 border border-atelier-pink text-atelier-pink font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-sliders"></i> 設定・調整</button>
+      <button onclick="toggleDrawer('rightDrawer')" class="px-3 py-1.5 rounded-xl bg-atelier-mint/20 border border-atelier-mint text-atelier-mint font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-shapes"></i> パーツ／配置</button>
+    </div>
+    <div id="drawerOverlay" onclick="closeAllDrawers()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden md:hidden"></div>
+
+    <!-- Left drawer -->
+    <div id="leftDrawer" class="drawer-slide fixed md:relative inset-y-0 left-0 w-80 md:w-64 glass-panel p-4 md:p-3 border-r border-atelier-border flex flex-col justify-between gap-3 shrink-0 overflow-y-auto z-40 -translate-x-full md:translate-x-0 bg-atelier-card md:bg-transparent">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-atelier-border">
+          <span class="font-bold text-xs text-atelier-pink flex items-center gap-1.5"><i class="fa-solid fa-palette"></i> カラー＆調整</span>
+          <button onclick="closeAllDrawers()" class="md:hidden text-atelier-muted hover:text-white text-base font-bold">&times;</button>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold text-atelier-muted block">カラー設定</label>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="char-only flex items-center gap-2 bg-atelier-bg/80 p-2 rounded-xl border border-atelier-border"><input type="color" id="hairColorPicker" value="#FF69B4" oninput="updateColors()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0"><span class="text-[11px] text-white font-medium">髪の色</span></div>
+            <div class="char-only flex items-center gap-2 bg-atelier-bg/80 p-2 rounded-xl border border-atelier-border"><input type="color" id="eyeColorPicker" value="#00F5D4" oninput="updateColors()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0"><span class="text-[11px] text-white font-medium">目の色</span></div>
+            <div class="char-only flex items-center gap-2 bg-atelier-bg/80 p-2 rounded-xl border border-atelier-border"><input type="color" id="outfitColorPicker" value="#9D4EDD" oninput="updateColors()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0"><span class="text-[11px] text-white font-medium">服の色</span></div>
+            <div class="flex items-center gap-2 bg-atelier-bg/80 p-2 rounded-xl border border-atelier-border"><input type="color" id="bgColorPicker" value="#0f0e17" oninput="updateColors()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0"><span class="text-[11px] text-white font-medium">背景色</span></div>
+          </div>
+          <div class="space-y-1 pt-1 text-[11px] text-atelier-muted">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="patternChk" checked onchange="updateToggles()" class="accent-pink-500"> 背景のキラキラ模様</label>
+            <label id="guideRow" class="hidden flex items-center gap-2 cursor-pointer"><input type="checkbox" id="guideChk" checked onchange="updateToggles()" class="accent-pink-500"> 安全領域ガイドを表示</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="transChk" onchange="updateToggles()" class="accent-pink-500"> PNGを背景透過で書き出す</label>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-atelier-border/50">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-atelier-muted">選択中</span>
+            <button onclick="resetSelected()" class="text-[10px] text-atelier-muted hover:text-white underline">リセット</button>
+          </div>
+          <div id="selLabel" class="text-[11px] text-atelier-mint font-bold truncate">未選択</div>
+          <div>
+            <div class="flex justify-between text-[11px] text-atelier-muted mb-1"><span>サイズ</span><span id="scaleVal">1.00x</span></div>
+            <input type="range" id="tfScale" min="0.1" max="4" step="0.05" value="1" oninput="onTransform()" class="w-full accent-atelier-pink">
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-atelier-muted mb-1"><span>左右位置 (X)</span><span id="xVal">0</span></div>
+            <input type="range" id="tfX" min="0" max="540" step="1" value="0" oninput="onTransform()" class="w-full accent-atelier-mint">
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-atelier-muted mb-1"><span>上下位置 (Y)</span><span id="yVal">0</span></div>
+            <input type="range" id="tfY" min="0" max="960" step="1" value="0" oninput="onTransform()" class="w-full accent-atelier-mint">
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-atelier-muted mb-1"><span>回転</span><span id="rotVal">0°</span></div>
+            <input type="range" id="tfRot" min="-180" max="180" step="1" value="0" oninput="onTransform()" class="w-full accent-atelier-purple">
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="flipBtn" onclick="toggleFlip()" class="flex-1 px-2 py-1.5 bg-atelier-bg rounded-xl border border-atelier-border text-xs text-white hover:border-atelier-pink active:scale-95 transition-all"><i class="fa-solid fa-arrows-left-right"></i> 反転</button>
+            <button id="delBtn" onclick="removeSelected()" class="px-3 py-1.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 text-xs hover:bg-red-500 hover:text-white transition-colors"><i class="fa-solid fa-trash"></i></button>
+          </div>
+          <p class="text-[10px] text-atelier-muted leading-relaxed">キャンバス上のキャラ・文字はドラッグで移動できます。</p>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-3 border-t border-atelier-border">
+        <button onclick="exportPNG()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-atelier-pink to-atelier-purple font-bold text-xs text-white flex items-center justify-center gap-2 shadow-lg hover:brightness-110 active:scale-95 transition-all"><i class="fa-solid fa-download"></i> PNG書き出し</button>
+        <button onclick="saveToCreations()" class="w-full py-2 px-3 rounded-xl glass-btn glass-btn-mint text-atelier-mint font-bold text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-heart"></i> 作品として保存（お気に入り）</button>
+        <button id="packBtn" onclick="exportExpressionPack()" class="char-only w-full py-1.5 px-3 rounded-lg bg-atelier-bg border border-atelier-border text-atelier-muted hover:text-white text-[10px] flex items-center justify-center gap-1.5"><i class="fa-solid fa-boxes-packing"></i> 表情6種 一括パック出力 (ZIP)</button>
+      </div>
+    </div>
+
+    <!-- Center stage -->
+    <div class="flex-1 min-w-0 min-h-0 relative bg-atelier-bg/50 flex flex-col items-center p-3 md:p-4 gap-2 overflow-hidden">
+      <div class="w-full flex items-center justify-between gap-2 max-w-2xl z-10 shrink-0">
+        <div class="flex items-center gap-2 bg-atelier-card/90 border border-atelier-border px-3 py-1 rounded-full text-xs shadow-md min-w-0">
+          <span class="w-2 h-2 rounded-full bg-atelier-mint shrink-0"></span>
+          <span class="text-white font-medium truncate" id="canvasRatioText">立ち絵</span>
+        </div>
+        <button onclick="openTypeModal()" class="px-3 py-1 rounded-lg bg-atelier-card border border-atelier-border text-[11px] text-white hover:border-atelier-pink shrink-0"><i class="fa-solid fa-repeat"></i> 種類を変える</button>
+      </div>
+
+      <div id="stageWrap" class="flex-1 min-h-0 w-full flex items-center justify-center">
+        <div id="stageHost" class="rounded-2xl border-2 border-atelier-purple/50 shadow-2xl overflow-hidden"></div>
+      </div>
+
+      <div id="exprBar" class="w-full max-w-md bg-atelier-card/90 border border-atelier-border p-2 rounded-2xl flex items-center justify-around gap-1 z-10 shadow-xl overflow-x-auto no-scrollbar shrink-0"></div>
+    </div>
+
+    <!-- Right drawer -->
+    <div id="rightDrawer" class="drawer-slide fixed md:relative inset-y-0 right-0 w-80 glass-panel p-4 md:p-3 border-l border-atelier-border flex flex-col shrink-0 overflow-hidden z-40 translate-x-full md:translate-x-0 bg-atelier-card md:bg-transparent">
+      <div class="flex items-center justify-between pb-2 border-b border-atelier-border shrink-0">
+        <div id="panelSwitch" class="flex gap-1 bg-atelier-bg rounded-xl p-0.5 text-[11px] font-bold">
+          <button id="panelBtnParts" onclick="showPanel('parts')" class="px-3 py-1 rounded-lg">パーツ</button>
+          <button id="panelBtnLayers" onclick="showPanel('layers')" class="px-3 py-1 rounded-lg">配置・文字</button>
+        </div>
+        <button onclick="closeAllDrawers()" class="md:hidden text-atelier-muted hover:text-white text-base font-bold">&times;</button>
+      </div>
+
+      <!-- Parts panel -->
+      <div id="panelParts" class="flex-1 min-h-0 flex flex-col">
+        <div class="text-[10px] text-atelier-muted py-1.5" id="activePartCategoryName">髪型</div>
+        <div id="partOptionsGrid" class="flex-1 min-h-0 grid grid-cols-3 auto-rows-min gap-2 overflow-y-auto pr-1 content-start"></div>
+        <div id="partTabs" class="flex items-center gap-1 overflow-x-auto pt-2 border-t border-atelier-border no-scrollbar shrink-0"></div>
+      </div>
+
+      <!-- Layers / text panel -->
+      <div id="panelLayers" class="flex-1 min-h-0 overflow-y-auto space-y-4 pt-3 hidden pr-1">
+        <button onclick="openStampPicker()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-atelier-pink/30 to-atelier-purple/30 border border-atelier-pink text-white font-bold text-xs hover:brightness-125 active:scale-95 transition-all shadow-lg shadow-atelier-pink/20">
+          💖 保存したマイキャラを呼び出す
+        </button>
+
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold text-atelier-muted block">テキストを乗せる</label>
+          <textarea id="textInput" rows="2" oninput="onTextInput()" placeholder="【初配信】よろしくね！" class="w-full bg-atelier-bg border border-atelier-border text-xs text-white rounded-xl p-2 focus:outline-none focus:border-atelier-pink resize-none"></textarea>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-atelier-bg/80 px-2 py-1 rounded-lg border border-atelier-border"><input type="color" id="textColor" value="#ffffff" oninput="onTextColor()" class="w-6 h-6 bg-transparent border-0 cursor-pointer"><span class="text-[10px] text-white">文字</span></div>
+            <div class="flex items-center gap-1.5 bg-atelier-bg/80 px-2 py-1 rounded-lg border border-atelier-border"><input type="color" id="textStroke" value="#FF4D94" oninput="onTextColor()" class="w-6 h-6 bg-transparent border-0 cursor-pointer"><span class="text-[10px] text-white">フチ</span></div>
+            <button onclick="addText()" class="flex-1 py-1.5 rounded-xl bg-atelier-mint/20 border border-atelier-mint text-atelier-mint font-bold text-[11px] hover:bg-atelier-mint hover:text-black transition-all">＋ 追加</button>
+          </div>
+          <div id="textChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold text-atelier-muted block">レイヤー（上が前面）</label>
+          <div id="layerList" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STORE ===== -->
+  <section id="view-store" class="view-panel h-full overflow-y-auto p-4 md:p-8 max-w-5xl mx-auto w-full space-y-6 hidden">
+    <div class="relative rounded-3xl p-6 border border-amber-400/30 bg-gradient-to-r from-amber-950/40 via-atelier-card to-purple-950/40 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
+      <div class="space-y-2">
+        <span class="px-3 py-1 bg-amber-400/20 text-amber-300 font-bold text-xs rounded-full border border-amber-400/40 inline-block">🎰 素材ガチャ＆パーツストア</span>
+        <h2 class="text-2xl font-black text-white">限定パーツをゲットして個性を爆発させよう！</h2>
+        <p class="text-xs text-atelier-muted max-w-lg">1回 <strong>100コイン</strong> でガチャ、またはストアで好きなパーツを直接解放。ダブりは30コイン返還！</p>
+      </div>
+      <div class="glass-panel p-5 rounded-2xl border-2 border-amber-400/50 flex flex-col items-center gap-3 w-full md:w-64 text-center bg-atelier-card/90 shadow-xl">
+        <div class="text-5xl animate-subtle">🎰</div>
+        <div class="text-xs font-bold text-white">限定素材アトリエガチャ</div>
+        <button onclick="spinGacha()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-400/20 active:scale-95 transition-all"><i class="fa-solid fa-coins"></i> 1回まわす (100 Coin)</button>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="flex items-center justify-between border-b border-atelier-border pb-3">
+        <h3 class="font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-store text-amber-400"></i> ガチャ＆ストアパーツ一覧</h3>
+        <div class="text-xs text-atelier-muted" id="unlockedCountText"></div>
+      </div>
+      <div id="storeItemsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </div>
+  </section>
+
+  <!-- ===== CREATIONS ===== -->
+  <section id="view-creations" class="view-panel h-full overflow-y-auto p-4 md:p-8 max-w-5xl mx-auto w-full space-y-6 hidden">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-atelier-border">
+      <div>
+        <h2 class="text-xl font-black text-white flex items-center gap-2"><i class="fa-solid fa-folder-open text-atelier-mint"></i> つくったやつ (保存作品)</h2>
+        <p class="text-xs text-atelier-muted">保存したキャラはサムネ・バナー作成時にスタンプとして呼び出せます。</p>
+      </div>
+      <div class="relative md:w-48">
+        <input type="text" id="creationSearch" oninput="renderCreations()" placeholder="作品を検索..." class="w-full bg-atelier-card border border-atelier-border text-xs text-white rounded-xl pl-8 pr-3 py-1.5 focus:outline-none focus:border-atelier-pink">
+        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-atelier-muted text-xs"></i>
+      </div>
+    </div>
+    <div id="filterChips" class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-atelier-border/40 no-scrollbar"></div>
+    <div id="creationsGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+  </section>
+</main>
+
+<!-- Bottom nav -->
+<nav class="glass-panel sticky bottom-0 z-40 border-t border-atelier-purple/30 px-4 py-2">
+  <div class="max-w-md mx-auto flex items-center justify-around">
+    <button id="nav-home" onclick="switchTab('home')" class="nav-tab-btn flex flex-col items-center gap-1 text-atelier-pink font-bold transition-all"><i class="fa-solid fa-house text-lg"></i><span class="text-[10px]">ホーム</span></button>
+    <button id="nav-create" onclick="openTypeModal()" class="nav-tab-btn flex flex-col items-center gap-1 text-atelier-muted hover:text-white font-bold transition-all relative">
+      <div class="w-10 h-10 -mt-5 rounded-full bg-gradient-to-tr from-atelier-pink to-atelier-mint p-0.5 shadow-lg shadow-atelier-pink/40 flex items-center justify-center animate-subtle">
+        <div class="w-full h-full rounded-full bg-atelier-bg flex items-center justify-center text-atelier-pink"><i class="fa-solid fa-plus text-base"></i></div>
+      </div>
+      <span class="text-[10px]">つくる</span>
+    </button>
+    <button id="nav-store" onclick="switchTab('store')" class="nav-tab-btn flex flex-col items-center gap-1 text-atelier-muted hover:text-white font-bold transition-all"><i class="fa-solid fa-gift text-lg"></i><span class="text-[10px]">ストアガチャ</span></button>
+    <button id="nav-creations" onclick="switchTab('creations')" class="nav-tab-btn flex flex-col items-center gap-1 text-atelier-muted hover:text-white font-bold transition-all"><i class="fa-solid fa-folder-open text-lg"></i><span class="text-[10px]">つくったやつ</span></button>
+  </div>
+</nav>
+
+<!-- Toast -->
+<div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-atelier-card border border-atelier-mint/60 text-xs text-white shadow-xl opacity-0 pointer-events-none"></div>
+
+<!-- Create type modal -->
+<div id="typeModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden" onclick="if(event.target===this)closeTypeModal()">
+  <div class="glass-panel max-w-md w-full rounded-3xl p-5 border border-atelier-pink/60 space-y-3 max-h-[90vh] flex flex-col">
+    <div class="flex items-center justify-between">
+      <h3 class="font-black text-base text-white">✨ 何をつくりますか？</h3>
+      <button onclick="closeTypeModal()" class="text-atelier-muted hover:text-white text-xl">&times;</button>
+    </div>
+    <div id="typeList" class="space-y-2 overflow-y-auto pr-1"></div>
+  </div>
+</div>
+
+<!-- Stamp picker modal -->
+<div id="stampModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden" onclick="if(event.target===this)closeStampPicker()">
+  <div class="glass-panel max-w-lg w-full rounded-3xl p-5 border border-atelier-pink/60 space-y-3 max-h-[90vh] flex flex-col">
+    <div class="flex items-center justify-between">
+      <h3 class="font-black text-base text-white">💖 マイキャラを呼び出す</h3>
+      <button onclick="closeStampPicker()" class="text-atelier-muted hover:text-white text-xl">&times;</button>
+    </div>
+    <p class="text-[11px] text-atelier-muted">タップするとキャンバスにスタンプとして配置されます。</p>
+    <div id="stampGrid" class="grid grid-cols-3 gap-3 overflow-y-auto pr-1"></div>
+  </div>
+</div>
+
+<!-- Gacha modal -->
+<div id="gachaModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+  <div class="glass-panel max-w-sm w-full rounded-3xl p-6 border-2 border-amber-400/80 text-center space-y-4 shadow-2xl relative overflow-hidden">
+    <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-400/20 rounded-full blur-2xl"></div>
+    <div id="gachaAnimationBox" class="py-6">
+      <div class="text-6xl animate-gacha inline-block">🎁</div>
+      <p class="text-xs text-amber-300 font-bold mt-4 animate-pulse">限定素材を抽出中...</p>
+    </div>
+    <div id="gachaResultBox" class="hidden space-y-3">
+      <span id="gachaRarityBadge" class="inline-block px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-slate-950">SSR</span>
+      <div id="gachaResultIcon" class="text-6xl my-2">👑</div>
+      <h3 id="gachaResultName" class="font-black text-lg text-white"></h3>
+      <p id="gachaResultNote" class="text-xs text-atelier-muted"></p>
+      <button onclick="useGachaItem()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-all shadow-lg">さっそく使ってみる！</button>
+      <button onclick="closeGachaModal()" class="w-full py-1.5 text-[11px] text-atelier-muted hover:text-white">とじる</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tutorial modal -->
+<div id="tutorialModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+  <div class="glass-panel max-w-lg w-full rounded-3xl p-6 border border-atelier-purple space-y-4">
+    <div class="flex items-center justify-between border-b border-atelier-border pb-3">
+      <h3 class="font-bold text-base text-white flex items-center gap-2">🎀 はじめてのアトリエガイド</h3>
+      <button onclick="closeTutorialModal()" class="text-atelier-muted hover:text-white text-lg">&times;</button>
+    </div>
+    <div class="space-y-3 text-xs text-atelier-muted leading-relaxed max-h-80 overflow-y-auto pr-1">
+      <p><strong class="text-white">1. 「＋つくる」で種類を選ぶ:</strong> 立ち絵・ミニキャラ・アイコン・アクリルスタンド・Xバナー・YouTubeバナー・サムネから選ぶと、キャンバスが自動で最適な比率になります。</p>
+      <p><strong class="text-white">2. キャラをデザイン:</strong> パーツとカラーを選んで組み合わせます。ガチャで限定パーツもゲット！</p>
+      <p><strong class="text-white">3. 保存:</strong> 「作品として保存」で、その瞬間の見た目がお気に入りとして残ります。</p>
+      <p><strong class="text-white">4. サムネ・バナーに再利用:</strong> サムネ/バナー/アクリルスタンドの「配置・文字」タブで「💖 保存したマイキャラを呼び出す」を押すと、ワンタップでスタンプ配置。ドラッグ移動・拡大縮小・文字入れ・PNG書き出しまでできます。</p>
+      <p><strong class="text-white">5. 商用OK:</strong> 作成したキャラは配信・SNS・動画素材に自由に使えます。</p>
+    </div>
+    <button onclick="closeTutorialModal()" class="w-full py-2.5 rounded-xl bg-atelier-pink text-white font-bold text-xs hover:brightness-110">理解しました！</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+ *  1. CONFIG：パーツ定義（ここを編集すれば自作PNGを追加できます）
+ * =====================================================================
+ *  ■ 自作の透過PNGを使う方法
+ *    各パーツの `imageUrl` に画像パスを入れるだけ。
+ *      例) { id:'my_hair', name:'私の髪', icon:'💖', imageUrl:'./parts/my_hair.png', backImageUrl:null }
+ *    - 画像は「400×400px の透明PNG」を、キャラと同じ座標系で描いてください。
+ *      (顔の中心 = 約 x200,y180 / 首〜体 = y250〜400)
+ *      位置・サイズを変えたい場合は imageBox:{x,y,width,height} を指定できます。
+ *    - imageUrl      : キャラの前面に描画 (髪=前髪側 / 服=体 / 目 / 口 / 装飾)
+ *    - backImageUrl  : キャラの背面に描画 (髪=後ろ髪 / 装飾=羽など)。不要なら null
+ *    - imageUrl か backImageUrl のどちらかがあると、そのパーツの内蔵SVGは描画されません。
+ *    - 目・口は「通常」表情のときだけ画像、他の表情ではSVGが使われます(表情ボタンが効くように)。
+ *    - ロック付きにしたい場合は locked:true, rarity:'SSR'|'SR'|'R', price:数値 を付けてください。
+ *    - 書き出し時は画像を自動でdataURL化します(同一オリジン or CORS許可の画像のみ)。
+ *      ローカルファイルを直接開いている場合は、簡易サーバー経由で開くと確実です。
+ * ===================================================================== */
+const IMAGE_SLOT = { x:0, y:0, width:400, height:400 };
+
+const PART_CATEGORIES = [
+  { id:'hair',    label:'髪型' },
+  { id:'eyes',    label:'目' },
+  { id:'mouth',   label:'口' },
+  { id:'clothes', label:'服' },
+  { id:'acc',     label:'装飾' }
+];
+
+const PART_DEFS = {
+  hair: [
+    { id:'twintail_ribbon', name:'リボンツインテ',   icon:'👧',   imageUrl:null, backImageUrl:null },
+    { id:'long_hime',       name:'姫カットロング',   icon:'💇‍♀️', imageUrl:null, backImageUrl:null },
+    { id:'fluffy_bob',      name:'ふわふわボブ',     icon:'👩',   imageUrl:null, backImageUrl:null },
+    { id:'cat_hair',        name:'猫耳風ヘア',       icon:'🐱',   imageUrl:null, backImageUrl:null },
+    { id:'drill_twintail',  name:'縦ロールツインテ', icon:'👱‍♀️', imageUrl:null, backImageUrl:null, locked:true, rarity:'SR', price:150 }
+  ],
+  eyes: [
+    { id:'sparkle_big',  name:'キラキラBIG目',   icon:'✨', imageUrl:null, backImageUrl:null },
+    { id:'heart_eyes',   name:'ハートハイライト', icon:'💖', imageUrl:null, backImageUrl:null },
+    { id:'droopy_cute',  name:'たれ目ウインク',   icon:'😉', imageUrl:null, backImageUrl:null },
+    { id:'star_eyes',    name:'星型キラキラ瞳',   icon:'🤩', imageUrl:null, backImageUrl:null, locked:true, rarity:'SR', price:150 }
+  ],
+  mouth: [
+    { id:'cat_w',       name:'猫口 (ω)',       icon:'🐱', imageUrl:null, backImageUrl:null },
+    { id:'fang_smile',  name:'八重歯スマイル', icon:'😼', imageUrl:null, backImageUrl:null },
+    { id:'small_open',  name:'ぽかんお口',     icon:'😮', imageUrl:null, backImageUrl:null },
+    { id:'pout',        name:'ぷくー顔',       icon:'😤', imageUrl:null, backImageUrl:null }
+  ],
+  clothes: [
+    { id:'sailor',       name:'セーラー服',         icon:'👔', imageUrl:null, backImageUrl:null },
+    { id:'angel_dress',  name:'天使のドレス',       icon:'👗', imageUrl:null, backImageUrl:null },
+    { id:'hoodie',       name:'ダボっとパーカー',   icon:'🧥', imageUrl:null, backImageUrl:null },
+    { id:'gothic_dress', name:'ゴシックフリルドレス', icon:'👗', imageUrl:null, backImageUrl:null, locked:true, rarity:'SSR', price:250 },
+    { id:'bear_hoodie',  name:'くまさんパーカー',   icon:'🧸', imageUrl:null, backImageUrl:null, locked:true, rarity:'SR',  price:150 }
+  ],
+  acc: [
+    { id:'none',         name:'なし',                 icon:'❌', imageUrl:null, backImageUrl:null },
+    { id:'cat_ears',     name:'ふんわり猫耳',         icon:'🐾', imageUrl:null, backImageUrl:null },
+    { id:'bunny_ears',   name:'うさみみカチューシャ', icon:'🐰', imageUrl:null, backImageUrl:null },
+    { id:'angel_halo',   name:'天使の輪',             icon:'👼', imageUrl:null, backImageUrl:null },
+    { id:'headset',      name:'猫耳ヘッドセット',     icon:'🎧', imageUrl:null, backImageUrl:null },
+    { id:'big_bow',      name:'ビッグリボン',         icon:'🎀', imageUrl:null, backImageUrl:null },
+    { id:'crown_ssr',    name:'きらきらクラウン',     icon:'👑', imageUrl:null, backImageUrl:null, locked:true, rarity:'SSR', price:250 },
+    { id:'devil_wings',  name:'小悪魔の羽',           icon:'🦇', imageUrl:null, backImageUrl:null, locked:true, rarity:'SSR', price:250 },
+    { id:'jiangshi_hat', name:'キョンシー札帽子',     icon:'🎩', imageUrl:null, backImageUrl:null, locked:true, rarity:'SR',  price:150 },
+    { id:'heart_glasses',name:'ハートサングラス',     icon:'🕶️', imageUrl:null, backImageUrl:null, locked:true, rarity:'R',   price:100 }
+  ]
+};
+
+const DEFAULT_UNLOCKED = ['cat_ears','sailor','twintail_ribbon','sparkle_big','cat_w'];
+const GACHA_COST = 100, GACHA_DUPE_REFUND = 30;
+const GACHA_WEIGHTS = { SSR:10, SR:30, R:60 };
+
+/* 制作タイプ：w/h = 編集キャンバス座標, exportW/H = PNG書き出しサイズ,
+   mode = メインキャラの描画モード(null=キャラなし), def = メインキャラ初期配置 */
+const CREATE_TYPES = {
+  vtuber:    { id:'vtuber',    name:'立ち絵',           sub:'9:16 縦長（VTuber立ち絵）',            w:540,  h:960,  exportW:1080, exportH:1920, mode:'full',  def:{x:270,y:660,scale:1.5},  textBase:70, ratio:'9:16' },
+  chibi:     { id:'chibi',     name:'ミニキャラ',       sub:'1:1 正方形（デフォルメ・低頭身）',      w:600,  h:600,  exportW:1080, exportH:1080, mode:'chibi', def:{x:300,y:262,scale:1.3},  textBase:60, ratio:'1:1' },
+  icon:      { id:'icon',      name:'SNSアイコン',      sub:'1:1 正方形（顔アップ中心）',            w:600,  h:600,  exportW:1024, exportH:1024, mode:'full',  def:{x:300,y:325,scale:2.2},  textBase:60, ratio:'1:1' },
+  acrylic:   { id:'acrylic',   name:'アクリルスタンド', sub:'9:16 縦長（白フチ＋アクリル台座）',     w:540,  h:960,  exportW:1080, exportH:1920, mode:'full',  def:{x:270,y:600,scale:1.35}, textBase:60, ratio:'9:16', acrylic:true },
+  xbanner:   { id:'xbanner',   name:'Xバナー',          sub:'3:1 横長（1500×500）',                  w:1500, h:500,  exportW:1500, exportH:500,  mode:null,    textBase:90, ratio:'3:1' },
+  ytbanner:  { id:'ytbanner',  name:'YouTubeバナー',    sub:'16:9 横長（安全領域ガイド付き）',       w:1280, h:720,  exportW:2560, exportH:1440, mode:null,    textBase:70, ratio:'16:9', guides:true },
+  thumbnail: { id:'thumbnail', name:'サムネイル',       sub:'16:9 横長',                             w:1280, h:720,  exportW:1280, exportH:720,  mode:null,    textBase:110,ratio:'16:9' }
+};
+
+const EXPRESSIONS = [
+  { id:'normal',   label:'通常' },
+  { id:'smile',    label:'笑顔 😊' },
+  { id:'blush',    label:'照れ 😳' },
+  { id:'troubled', label:'ぷくー 💦' },
+  { id:'smug',     label:'ドヤ ✨' },
+  { id:'angry',    label:'怒り 💢' }
+];
+
+/* プリセット：配列は優先順位。所持していない場合は次の候補にフォールバック */
+const PRESETS = {
+  yumekawa:  { hair:['twintail_ribbon'], eyes:['heart_eyes'], mouth:['cat_w'], clothes:['sailor'], acc:['bunny_ears','cat_ears'],
+               colors:{ hair:'#FF70A6', eyes:'#00F5D4', outfit:'#70D6FF' } },
+  angel:     { hair:['long_hime'], eyes:['droopy_cute'], mouth:['small_open'], clothes:['angel_dress'], acc:['angel_halo'],
+               colors:{ hair:'#FFF3B0', eyes:'#70D6FF', outfit:'#FFFFFF' } },
+  cyber_cat: { hair:['cat_hair'], eyes:['sparkle_big'], mouth:['fang_smile'], clothes:['hoodie'], acc:['headset'],
+               colors:{ hair:'#9D4EDD', eyes:'#00F5D4', outfit:'#FF4D94' } },
+  gothic:    { hair:['drill_twintail','long_hime'], eyes:['star_eyes','sparkle_big'], mouth:['pout'], clothes:['gothic_dress','sailor'], acc:['devil_wings','bunny_ears'],
+               colors:{ hair:'#3a2a55', eyes:'#FF2A85', outfit:'#9D4EDD' } }
+};
+
+const TEXT_CHIPS = ['【初配信】よろしくね！', '本日20時〜LIVE!', 'ゲーム実況', '歌ってみた', '待ってるよ♡'];
+const FONT = "'Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo','Noto Sans JP',sans-serif";
+const SKIN = '#FFE5D9';
+const STAMP_SLOTS = [0.22, 0.78, 0.5, 0.36, 0.64];
+
+/* =====================================================================
+ *  2. UTIL / STORAGE
+ * ===================================================================== */
+const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let uidCounter = 0;
+
+const store = {
+  get(k, fallback) { try { const v = localStorage.getItem(k); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('保存容量がいっぱいです。古い作品を削除してください'); return false; } }
+};
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+}
+
+/* 保存済みSVG文字列をDOMに入れる前にid衝突を避ける */
+function uniqueIds(svg) {
+  const n = ++uidCounter;
+  return svg
+    .replace(/\bid="([^"]+)"/g, 'id="$1_u' + n + '"')
+    .replace(/url\(#([^)]+)\)/g, 'url(#$1_u' + n + ')');
+}
+
+function shade(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = v => Math.max(0, Math.min(255, Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a)));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function getPart(cat, id) {
+  const list = PART_DEFS[cat];
+  return list.find(p => p.id === id) || list[0];
+}
+const hasImg = p => !!(p.imageUrl || p.backImageUrl);
+function imgTag(p, key) {
+  const b = p.imageBox || IMAGE_SLOT;
+  return `<image href="${esc(p[key])}" x="${b.x}" y="${b.y}" width="${b.width}" height="${b.height}" preserveAspectRatio="xMidYMid meet"/>`;
+}
+const allLockedParts = () => PART_CATEGORIES.flatMap(c => PART_DEFS[c.id].filter(p => p.locked).map(p => ({ ...p, cat: c.id })));
+const catLabel = id => (PART_CATEGORIES.find(c => c.id === id) || {}).label || id;
+
+/* =====================================================================
+ *  3. STATE
+ * ===================================================================== */
+const state = {
+  tab: 'home',
+  coins: store.get('atelier_coins', 500),
+  unlocked: store.get('atelier_unlocked_parts', DEFAULT_UNLOCKED),
+  favParts: store.get('atelier_favorites', []),
+  saved: store.get('atelier_creations_v3', []),
+  savedFilter: 'all',
+
+  createType: 'vtuber',
+  panel: 'parts',
+  partCat: 'hair',
+  design: {
+    hair: 'twintail_ribbon', eyes: 'sparkle_big', mouth: 'cat_w', clothes: 'sailor', acc: 'cat_ears',
+    expression: 'normal',
+    colors: { hair: '#FF69B4', eyes: '#00F5D4', outfit: '#9D4EDD' }
+  },
+  bg: '#0f0e17', showPattern: true, showGuides: true, transparentExport: false,
+  main: { ...CREATE_TYPES.vtuber.def, rot: 0, flip: false },
+  layers: [],
+  nextLayerId: 1,
+  selected: 'main',
+  textColor: '#ffffff', textStroke: '#FF4D94',
+  lastGacha: null
+};
+const curType = () => CREATE_TYPES[state.createType];
+const isOwned = p => !p.locked || state.unlocked.includes(p.id);
+
+/* =====================================================================
+ *  4. AVATAR RENDERER (400x400 座標系)
+ * ===================================================================== */
+function hairBackSvg(id, c) {
+  switch (id) {
+    case 'twintail_ribbon': return `
+      <path d="M 130 170 C 70 180, 50 290, 95 340 C 120 310, 145 230, 135 180 Z" fill="${c}"/>
+      <path d="M 270 170 C 330 180, 350 290, 305 340 C 280 310, 255 230, 265 180 Z" fill="${c}"/>
+      <path d="M 115 175 L 135 165 L 130 185 Z" fill="#FF2A85"/>
+      <path d="M 285 175 L 265 165 L 270 185 Z" fill="#FF2A85"/>`;
+    case 'long_hime': return `<path d="M 125 180 C 110 240, 115 330, 140 370 C 170 370, 230 370, 260 370 C 285 330, 290 240, 275 180 Z" fill="${c}"/>`;
+    case 'drill_twintail': return `
+      <path d="M 120 170 Q 60 220 80 270 Q 110 320 90 350" stroke="${c}" stroke-width="24" stroke-linecap="round" fill="none"/>
+      <path d="M 280 170 Q 340 220 320 270 Q 290 320 310 350" stroke="${c}" stroke-width="24" stroke-linecap="round" fill="none"/>`;
+    case 'fluffy_bob': return `<path d="M 118 170 C 98 250 118 292 152 284 L 248 284 C 282 292 302 250 282 170 Z" fill="${c}"/>`;
+    case 'cat_hair': return `<path d="M 122 175 C 112 230 130 264 160 258 L 240 258 C 270 264 288 230 278 175 Z" fill="${c}"/>`;
+    default: return '';
+  }
+}
+
+function hairFrontSvg(id, c) {
+  const base = `<path d="M 122 176 C 108 56, 292 56, 278 176 C 268 156, 258 138, 242 158 C 232 172, 216 138, 200 156 C 184 172, 168 138, 158 158 C 142 138, 132 156, 122 176 Z" fill="${c}"/>`;
+  switch (id) {
+    case 'long_hime': return base + `
+      <path d="M 124 165 C 116 220 122 272 132 304 C 144 272 148 220 150 172 Z" fill="${c}"/>
+      <path d="M 276 165 C 284 220 278 272 268 304 C 256 272 252 220 250 172 Z" fill="${c}"/>`;
+    case 'fluffy_bob': return base + `
+      <path d="M 122 170 C 106 205 110 240 132 250 C 130 218 134 196 140 170 Z" fill="${c}"/>
+      <path d="M 278 170 C 294 205 290 240 268 250 C 270 218 266 196 260 170 Z" fill="${c}"/>`;
+    case 'cat_hair': return base + `
+      <path d="M 128 122 L 136 70 L 176 100 Z" fill="${c}"/>
+      <path d="M 272 122 L 264 70 L 224 100 Z" fill="${c}"/>`;
+    default: return base;
+  }
+}
+
+function bodySvg(id, c) {
+  switch (id) {
+    case 'angel_dress': return `
+      <path d="M 135 270 Q 200 250 265 270 L 295 400 L 105 400 Z" fill="${c}"/>
+      <path d="M 150 275 Q 200 300 250 275" stroke="#FFFFFF" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M 190 290 L 210 290 L 200 310 Z" fill="#FFD166"/>`;
+    case 'hoodie': return `
+      <path d="M 120 265 C 150 255, 250 255, 280 265 L 290 400 L 110 400 Z" fill="${c}"/>
+      <path d="M 160 270 Q 200 300 240 270" stroke="#FFFFFF" stroke-width="6" fill="none"/>
+      <line x1="180" y1="285" x2="180" y2="330" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      <line x1="220" y1="285" x2="220" y2="330" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>`;
+    case 'bear_hoodie': return `
+      <circle cx="140" cy="262" r="16" fill="${c}"/><circle cx="140" cy="262" r="8" fill="#FFB3D1"/>
+      <circle cx="260" cy="262" r="16" fill="${c}"/><circle cx="260" cy="262" r="8" fill="#FFB3D1"/>
+      <path d="M 120 265 C 150 255, 250 255, 280 265 L 290 400 L 110 400 Z" fill="${c}"/>
+      <path d="M 160 270 Q 200 300 240 270" stroke="#FFFFFF" stroke-width="6" fill="none"/>
+      <circle cx="200" cy="330" r="12" fill="#FFB3D1"/>`;
+    case 'gothic_dress': return `
+      <path d="M 130 265 C 150 250, 250 250, 270 265 L 295 400 L 105 400 Z" fill="#1A1829"/>
+      <path d="M 160 265 L 240 265 L 230 360 L 170 360 Z" fill="${c}"/>
+      <path d="M 175 280 L 225 280 M 175 300 L 225 300 M 175 320 L 225 320" stroke="#FF2A85" stroke-width="3"/>`;
+    default: return `
+      <path d="M 135 270 Q 200 250 265 270 L 285 400 L 115 400 Z" fill="#FFFFFF"/>
+      <path d="M 140 270 L 260 270 L 280 340 L 120 340 Z" fill="${c}"/>
+      <path d="M 145 270 L 200 320 L 255 270 L 280 300 L 200 345 L 120 300 Z" fill="#2A2A40"/>
+      <path d="M 190 315 L 210 315 L 220 360 L 200 345 L 180 360 Z" fill="#FF2A85"/>`;
+  }
+}
+
+function accSvg(id) {
+  switch (id) {
+    case 'cat_ears': return { front: `
+      <path d="M 125 130 L 145 60 L 180 115 Z" fill="#2A2A38"/><path d="M 135 125 L 148 75 L 170 115 Z" fill="#FF2A85"/>
+      <path d="M 275 130 L 255 60 L 220 115 Z" fill="#2A2A38"/><path d="M 265 125 L 252 75 L 230 115 Z" fill="#FF2A85"/>` };
+    case 'bunny_ears': return { front: `
+      <ellipse cx="165" cy="70" rx="17" ry="50" transform="rotate(-12 165 70)" fill="#FFF0F5"/><ellipse cx="165" cy="72" rx="8" ry="34" transform="rotate(-12 165 72)" fill="#FFB3D1"/>
+      <ellipse cx="235" cy="70" rx="17" ry="50" transform="rotate(12 235 70)" fill="#FFF0F5"/><ellipse cx="235" cy="72" rx="8" ry="34" transform="rotate(12 235 72)" fill="#FFB3D1"/>
+      <path d="M 128 122 Q 200 80 272 122" stroke="#FF4D94" stroke-width="7" fill="none" stroke-linecap="round"/>` };
+    case 'angel_halo': return { front: `<ellipse cx="200" cy="66" rx="55" ry="14" fill="none" stroke="#FFD166" stroke-width="6"/>` };
+    case 'headset': return { front: `
+      <path d="M 140 108 L 150 66 L 180 96 Z" fill="#2A2A38"/><path d="M 260 108 L 250 66 L 220 96 Z" fill="#2A2A38"/>
+      <path d="M 128 178 C 118 78 282 78 272 178" stroke="#2A2A38" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <rect x="114" y="168" width="20" height="42" rx="9" fill="#FF4D94"/><rect x="266" y="168" width="20" height="42" rx="9" fill="#FF4D94"/>
+      <path d="M 272 205 Q 266 240 232 236" stroke="#2A2A38" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="229" cy="236" r="6" fill="#00F5D4"/>` };
+    case 'big_bow': return { front: `
+      <path d="M 238 98 L 204 76 L 204 120 Z" fill="#FF4D94"/><path d="M 238 98 L 272 76 L 272 120 Z" fill="#FF4D94"/><circle cx="238" cy="98" r="9" fill="#C2185B"/>` };
+    case 'crown_ssr': return { front: `
+      <polygon points="160,110 170,75 185,95 200,65 215,95 230,75 240,110" fill="#FFD166" stroke="#FFA500" stroke-width="2"/>
+      <circle cx="200" cy="90" r="5" fill="#FF2A85"/>` };
+    case 'devil_wings': return { back: `
+      <path d="M 120 220 Q 50 180 40 230 Q 80 250 120 240 Z" fill="#1A1829"/>
+      <path d="M 280 220 Q 350 180 360 230 Q 320 250 280 240 Z" fill="#1A1829"/>` };
+    case 'jiangshi_hat': return { front: `
+      <rect x="140" y="70" width="120" height="40" rx="8" fill="#1A1829"/><rect x="185" y="100" width="30" height="46" fill="#FFD166"/>` };
+    case 'heart_glasses': return { front: `
+      <path d="M 145 180 Q 145 168 157 168 Q 169 168 169 180 Q 169 192 157 200 Q 145 192 145 180 Z" fill="#FF2A85" opacity=".8"/>
+      <path d="M 231 180 Q 231 168 243 168 Q 255 168 255 180 Q 255 192 243 200 Q 231 192 231 180 Z" fill="#FF2A85" opacity=".8"/>
+      <line x1="169" y1="180" x2="231" y2="180" stroke="#FF2A85" stroke-width="3"/>` };
+    default: return {};
+  }
+}
+
+function eyeOpen(cx, side, style, g) {
+  let o = `<ellipse cx="${cx}" cy="182" rx="18" ry="25" fill="url(#${g})"/><ellipse cx="${cx}" cy="188" rx="10" ry="12" fill="#1A1829"/>`;
+  if (style === 'star_eyes') {
+    o += `<polygon transform="translate(${cx - 168},0)" points="168,172 171,180 179,180 173,185 175,193 168,188 161,193 163,185 157,180 165,180" fill="#FFD166"/>`;
+  } else if (style === 'heart_eyes') {
+    o += `<path transform="translate(${cx - 9},162) scale(.9)" d="M10 17 C-3 6 3 -3 10 4 C17 -3 23 6 10 17Z" fill="#fff"/><circle cx="${cx + 6}" cy="193" r="3.5" fill="#fff"/>`;
+  } else {
+    o += `<circle cx="${cx - 6}" cy="170" r="7" fill="#fff"/><circle cx="${cx + 6}" cy="192" r="3.5" fill="#fff"/>`;
+  }
+  const y1 = side < 0 ? 175 : 172, y2 = side < 0 ? 172 : 175;
+  o += `<path d="M ${cx - 24} ${y1} Q ${cx} 148 ${cx + 24} ${y2}" stroke="#1A1829" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  return o;
+}
+const eyeHappy = cx => `<path d="M ${cx - 20} 182 Q ${cx} 156 ${cx + 20} 182" stroke="#2A2A38" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const eyeWink  = cx => `<path d="M ${cx - 18} 180 Q ${cx} 196 ${cx + 18} 180" stroke="#2A2A38" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const eyeHalf  = (cx, side, style, g) => eyeOpen(cx, side, style, g) +
+  `<path d="M ${cx - 26} 150 L ${cx + 26} 150 L ${cx + 26} 180 L ${cx - 26} 180 Z" fill="${SKIN}"/>` +
+  `<path d="M ${cx - 22} 180 L ${cx + 22} 180" stroke="#1A1829" stroke-width="5" stroke-linecap="round"/>`;
+
+function eyesAssemble(style, ex, g) {
+  const L = 168, R = 232;
+  if (ex === 'smile') return eyeHappy(L) + eyeHappy(R);
+  if (ex === 'smug') return eyeHalf(L, -1, style, g) + eyeHalf(R, 1, style, g);
+  if (style === 'droopy_cute' && ex === 'normal') return eyeOpen(L, -1, 'sparkle_big', g) + eyeWink(R);
+  return eyeOpen(L, -1, style, g) + eyeOpen(R, 1, style, g);
+}
+
+function mouthAssemble(style, ex) {
+  const P = '#FF2A85';
+  if (ex === 'smile') return `<path d="M 185 214 Q 200 238 215 214 Z" fill="${P}"/><polygon points="190,215 194,222 197,215" fill="#fff"/>`;
+  if (ex === 'blush') return `<path d="M 191 221 Q 196 216 200 221 Q 204 226 209 221" stroke="${P}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  if (ex === 'troubled') return `<ellipse cx="200" cy="221" rx="7" ry="5" fill="${P}"/>`;
+  if (ex === 'smug') return `<path d="M 186 220 Q 200 230 216 214" stroke="${P}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  if (ex === 'angry') return `<path d="M 188 225 Q 200 213 212 225" stroke="${P}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  switch (style) {
+    case 'fang_smile': return `<path d="M 185 215 Q 200 235 215 215 Z" fill="${P}"/><polygon points="190,215 194,222 197,215" fill="#fff"/>`;
+    case 'small_open': return `<ellipse cx="200" cy="222" rx="7" ry="9" fill="#C2185B"/><ellipse cx="200" cy="227" rx="4" ry="3" fill="#FF8FB1"/>`;
+    case 'pout':       return `<ellipse cx="200" cy="221" rx="8" ry="6" fill="${P}"/><ellipse cx="200" cy="219" rx="3" ry="1.6" fill="#fff" opacity=".6"/>`;
+    default:           return `<path d="M 188 218 Q 194 225 200 218 Q 206 225 212 218" stroke="${P}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  }
+}
+
+function browsAssemble(ex, c) {
+  const col = shade(c, -0.45);
+  const L = {
+    normal: 'M 142 152 Q 160 146 175 154', smile: 'M 142 150 Q 160 140 175 150', blush: 'M 142 154 Q 160 146 176 146',
+    troubled: 'M 142 154 L 176 142', smug: 'M 142 152 Q 160 146 175 154', angry: 'M 142 142 L 176 157'
+  }[ex] || 'M 142 152 Q 160 146 175 154';
+  const R = {
+    normal: 'M 225 154 Q 240 146 258 152', smile: 'M 225 150 Q 240 140 258 150', blush: 'M 224 146 Q 240 146 258 154',
+    troubled: 'M 224 142 L 258 154', smug: 'M 225 148 Q 240 138 258 146', angry: 'M 224 157 L 258 142'
+  }[ex] || 'M 225 154 Q 240 146 258 152';
+  return `<path d="${L}" stroke="${col}" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="${R}" stroke="${col}" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+}
+
+function marksAssemble(ex) {
+  if (ex === 'troubled') return `<path d="M 274 138 Q 285 160 274 172 Q 263 160 274 138 Z" fill="#7DD3FC" opacity=".9"/>`;
+  if (ex === 'angry') return `<g stroke="#FF3B3B" stroke-width="4" fill="none" stroke-linecap="round"><path d="M 252 122 Q 259 124 259 132"/><path d="M 274 122 Q 267 124 267 132"/><path d="M 252 146 Q 259 144 259 136"/><path d="M 274 146 Q 267 144 267 136"/></g>`;
+  return '';
+}
+
+function buildAvatar(d, mode) {
+  mode = mode || 'full';
+  const n = ++uidCounter, gEye = 'eyeG_' + n, gBl = 'blushG_' + n;
+  const col = d.colors, ex = d.expression || 'normal';
+  const hairP = getPart('hair', d.hair), eyesP = getPart('eyes', d.eyes), mouthP = getPart('mouth', d.mouth),
+        clothP = getPart('clothes', d.clothes), accP = getPart('acc', d.acc);
+
+  const defs = `<defs>
+    <linearGradient id="${gEye}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="${col.eyes}"/><stop offset="1" stop-color="${shade(col.eyes, -0.6)}"/>
+    </linearGradient>
+    <radialGradient id="${gBl}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF2A85" stop-opacity=".6"/><stop offset="1" stop-color="#FF2A85" stop-opacity="0"/></radialGradient>
+  </defs>`;
+
+  // --- hair
+  const hairBack  = hasImg(hairP) ? (hairP.backImageUrl ? imgTag(hairP, 'backImageUrl') : '') : hairBackSvg(hairP.id, col.hair);
+  const hairFront = hasImg(hairP) ? (hairP.imageUrl ? imgTag(hairP, 'imageUrl') : '') : hairFrontSvg(hairP.id, col.hair);
+  // --- accessory
+  const accSvgs = accSvg(accP.id);
+  const accBack  = hasImg(accP) ? (accP.backImageUrl ? imgTag(accP, 'backImageUrl') : '') : (accSvgs.back || '');
+  const accFront = hasImg(accP) ? (accP.imageUrl ? imgTag(accP, 'imageUrl') : '') : (accSvgs.front || '');
+  // --- body
+  const body = clothP.imageUrl ? imgTag(clothP, 'imageUrl') : (hasImg(clothP) ? '' : bodySvg(clothP.id, col.outfit));
+  // --- face parts (画像は通常表情のときのみ)
+  const eyes  = (hasImg(eyesP) && ex === 'normal') ? (eyesP.imageUrl ? imgTag(eyesP, 'imageUrl') : '') : eyesAssemble(eyesP.id, ex, gEye);
+  const mouth = (hasImg(mouthP) && ex === 'normal') ? (mouthP.imageUrl ? imgTag(mouthP, 'imageUrl') : '') : mouthAssemble(mouthP.id, ex);
+
+  const bl = ex === 'blush' ? { rx: 22, ry: 12, op: 1 } : { rx: 16, ry: 9, op: .85 };
+  const face = `
+    <path d="M 190 250 L 210 250 L 205 275 L 195 275 Z" fill="${SKIN}"/>
+    <ellipse cx="127" cy="185" rx="10" ry="14" fill="${SKIN}"/><ellipse cx="273" cy="185" rx="10" ry="14" fill="${SKIN}"/>
+    <ellipse cx="200" cy="180" rx="72" ry="78" fill="${SKIN}"/>
+    <g opacity="${bl.op}"><ellipse cx="155" cy="197" rx="${bl.rx}" ry="${bl.ry}" fill="url(#${gBl})"/><ellipse cx="245" cy="197" rx="${bl.rx}" ry="${bl.ry}" fill="url(#${gBl})"/></g>
+    ${browsAssemble(ex, col.hair)}
+    ${eyes}
+    <ellipse cx="200" cy="192" rx="2" ry="1.5" fill="#E89888"/>
+    ${mouth}`;
+
+  const headBack = hairBack + accBack;
+  const headFront = face + hairFront + accFront + marksAssemble(ex);
+
+  if (mode === 'chibi') {
+    const H = 'translate(200 180) scale(1.25) translate(-200 -180)';
+    const B = 'translate(200 270) scale(.5) translate(-200 -262)';
+    return `${defs}<g transform="${H}">${headBack}</g><g transform="${B}">${body}</g><g transform="${H}">${headFront}</g>`;
+  }
+  return `${defs}${headBack}${body}${headFront}`;
+}
+
+const buildCharSvg = (d, mode) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 40 360 380">${buildAvatar(d, mode)}</svg>`;
+
+/* =====================================================================
+ *  5. STAGE (キャンバス) RENDERER
+ * ===================================================================== */
+function layerTransform(l, cx, cy) {
+  const sx = (l.flip && l.kind !== 'text') ? -l.scale : l.scale;
+  return `translate(${l.x} ${l.y}) rotate(${l.rot}) scale(${sx} ${l.scale}) translate(${-cx} ${-cy})`;
+}
+
+function textSvg(l, t) {
+  const fs = t.textBase, lh = fs * 1.2;
+  const lines = String(l.text).split('\n');
+  const tspans = lines.map((ln, i) =>
+    `<tspan x="0" dy="${i === 0 ? (-(lines.length - 1) / 2 * lh + fs * 0.35) : lh}">${esc(ln) || ' '}</tspan>`).join('');
+  return `<text text-anchor="middle" font-size="${fs}" font-weight="900" font-family="${FONT}" fill="${l.color}" stroke="${l.stroke}" stroke-width="${fs * 0.18}" stroke-linejoin="round" paint-order="stroke">${tspans}</text>`;
+}
+
+function layerSvg(l, t) {
+  if (l.kind === 'text') return `<g data-layer="${l.id}" transform="${layerTransform(l, 0, 0)}">${textSvg(l, t)}</g>`;
+  const design = l.kind === 'main' ? state.design : l.design;
+  const mode = l.kind === 'main' ? t.mode : l.mode;
+  return `<g data-layer="${l.id}" transform="${layerTransform(l, 200, 200)}">${buildAvatar(design, mode)}</g>`;
+}
+
+function bgPatternSvg(W, H) {
+  const s = Math.min(W, H) / 400;
+  return `<g opacity=".2" transform="translate(${W / 2} ${H / 2}) scale(${s}) translate(-200 -200)">
+    <circle cx="200" cy="200" r="150" stroke="#FF4D94" stroke-width="3" stroke-dasharray="8 8" fill="none"/>
+    <polygon points="200,30 205,45 220,45 208,54 212,68 200,58 188,68 192,54 180,45 195,45" fill="#FFD166"/>
+    <polygon points="80,120 83,130 93,130 85,136 88,146 80,139 72,146 75,136 67,130 77,130" fill="#00F5D4"/>
+    <polygon points="320,120 323,130 333,130 325,136 328,146 320,139 312,146 315,136 307,130 317,130" fill="#FF4D94"/>
+  </g>`;
+}
+
+function acrylicBaseSvg(W, H) {
+  const cx = W / 2;
+  return `<g>
+    <defs><linearGradient id="acBase_${++uidCounter}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#9D4EDD" stop-opacity=".35"/></linearGradient></defs>
+    <rect x="${cx - 160}" y="${H - 108}" width="320" height="50" rx="16" fill="url(#acBase_${uidCounter})" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+    <rect x="${cx - 120}" y="${H - 102}" width="240" height="6" rx="3" fill="#000" opacity=".28"/>
+    <text x="${cx}" y="${H - 28}" text-anchor="middle" font-size="22" font-weight="700" letter-spacing="6" fill="#fff" opacity=".6" font-family="${FONT}">ACRYLIC STAND</text>
+  </g>`;
+}
+
+function guidesSvg(W, H) {
+  // 2560x1440 を 1/2 に縮小した YouTube 公式の安全領域
+  const rect = (w, h, col, label) => {
+    const x = (W - w) / 2, y = (H - h) / 2;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="12 8"/>
+            <text x="${x + 8}" y="${y + 20}" font-size="15" font-weight="700" fill="${col}" font-family="${FONT}" stroke="#000" stroke-width="3" paint-order="stroke">${label}</text>`;
+  };
+  return `<g pointer-events="none">
+    <rect x="2" y="2" width="${W - 4}" height="${H - 4}" fill="none" stroke="#9D4EDD" stroke-width="3" stroke-dasharray="12 8"/>
+    <text x="10" y="24" font-size="15" font-weight="700" fill="#c4a1f5" font-family="${FONT}" stroke="#000" stroke-width="3" paint-order="stroke">📺 テレビ (全体 2560×1440)</text>
+    ${rect(W, 211.5, '#FF4D94', '🖥 PC (2560×423)')}
+    ${rect(773, 211.5, '#FFD166', '📱 タブレット/スマホ (1546×423)')}
+    ${rect(617.5, 169, '#00F5D4', '✅ 全端末セーフ (1235×338)')}
+  </g>`;
+}
+
+/* opts: { transparent, thumb(保存用: ガイドなし), exportSize:[w,h] } */
+function buildStageSvg(opts) {
+  opts = opts || {};
+  const t = curType(), W = t.w, H = t.h;
+  let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"${opts.exportSize ? ` width="${opts.exportSize[0]}" height="${opts.exportSize[1]}"` : ''}>`;
+  const fid = 'acOutline_' + (++uidCounter);
+  if (t.acrylic) {
+    out += `<defs><filter id="${fid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="10" result="d"/><feFlood flood-color="#fff"/>
+      <feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  }
+  if (!opts.transparent) {
+    out += `<rect width="${W}" height="${H}" fill="${state.bg}"/>`;
+    if (state.showPattern) out += bgPatternSvg(W, H);
+  }
+  const items = [];
+  if (t.mode && state.main) items.push({ id: 'main', kind: 'main', ...state.main });
+  state.layers.forEach(l => items.push(l));
+
+  if (t.acrylic) {
+    out += `<g filter="url(#${fid})">${items.filter(i => i.kind !== 'text').map(i => layerSvg(i, t)).join('')}</g>`;
+    out += acrylicBaseSvg(W, H);
+    out += items.filter(i => i.kind === 'text').map(i => layerSvg(i, t)).join('');
+  } else {
+    out += items.map(i => layerSvg(i, t)).join('');
+  }
+  if (t.guides && state.showGuides && !opts.thumb && !opts.exportSize) out += guidesSvg(W, H);
+  return out + '</svg>';
+}
+
+function renderStage() {
+  const host = $('stageHost');
+  if (!host) return;
+  host.innerHTML = buildStageSvg();
+  drawSelectionBox();
+}
+
+function drawSelectionBox() {
+  const host = $('stageHost'), svg = host.querySelector('svg');
+  if (!svg || !state.selected) return;
+  const el = svg.querySelector(`[data-layer="${state.selected}"]`);
+  if (!el) return;
+  try {
+    const bb = el.getBBox();
+    const m = svg.getScreenCTM().inverse().multiply(el.getScreenCTM());
+    const pts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]].map(([x, y]) => {
+      const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(m);
+    });
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    if (!isFinite(x + y + w + h)) return;
+    svg.insertAdjacentHTML('beforeend', `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#00F5D4" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" pointer-events="none"/>`);
+  } catch (e) { /* 非表示中は無視 */ }
+}
+
+function fitStage() {
+  const wrap = $('stageWrap'), host = $('stageHost');
+  const t = curType();
+  const cw = wrap.clientWidth - 8, ch = wrap.clientHeight - 8;
+  if (cw <= 0 || ch <= 0) return;
+  const r = t.w / t.h;
+  let w = cw, h = cw / r;
+  if (h > ch) { h = ch; w = ch * r; }
+  host.style.width = w + 'px';
+  host.style.height = h + 'px';
+  drawSelectionBox();
+}
+
+/* ---- Drag interaction ---- */
+(function setupDrag() {
+  let drag = null;
+  const host = () => $('stageHost');
+  const toStage = e => {
+    const r = host().getBoundingClientRect(), t = curType();
+    return { x: (e.clientX - r.left) * t.w / r.width, y: (e.clientY - r.top) * t.h / r.height };
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const h = host();
+    h.addEventListener('pointerdown', e => {
+      const el = e.target.closest('[data-layer]');
+      if (!el) { if (state.selected) selectLayer(null); return; }
+      const id = el.dataset.layer;
+      selectLayer(id);
+      const tg = getTarget();
+      if (!tg) return;
+      const p = toStage(e);
+      drag = { id, sx: p.x, sy: p.y, ox: tg.x, oy: tg.y };
+      h.setPointerCapture(e.pointerId);
+    });
+    h.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const tg = getTarget();
+      if (!tg || state.selected !== drag.id) return;
+      const p = toStage(e), t = curType();
+      tg.x = Math.round(Math.max(0, Math.min(t.w, drag.ox + p.x - drag.sx)));
+      tg.y = Math.round(Math.max(0, Math.min(t.h, drag.oy + p.y - drag.sy)));
+      renderStage();
+      syncTransformUI();
+    });
+    const end = () => { drag = null; };
+    h.addEventListener('pointerup', end);
+    h.addEventListener('pointercancel', end);
+  });
+})();
+
+/* =====================================================================
+ *  6. SELECTION / TRANSFORM / LAYERS
+ * ===================================================================== */
+function getTarget() {
+  if (state.selected === 'main') return state.main;
+  return state.layers.find(l => l.id === state.selected) || null;
+}
+
+function selectLayer(id) {
+  state.selected = id;
+  renderStage();
+  renderLayerList();
+  syncTransformUI();
+  syncTextControls();
+}
+
+function syncTransformUI() {
+  const tg = getTarget(), t = curType();
+  const lbl = !tg ? '未選択（キャンバス上をタップ）'
+    : state.selected === 'main' ? 'メインキャラ'
+    : tg.kind === 'text' ? '文字: ' + tg.text.replace(/\n/g, ' ').slice(0, 12)
+    : 'スタンプ: ' + tg.label;
+  $('selLabel').textContent = lbl;
+  ['tfX', 'tfY', 'tfScale', 'tfRot', 'flipBtn'].forEach(id => { $(id).disabled = !tg; });
+  $('delBtn').disabled = !tg || state.selected === 'main';
+  $('tfX').max = t.w; $('tfY').max = t.h;
+  if (tg) {
+    $('tfX').value = tg.x; $('tfY').value = tg.y; $('tfScale').value = tg.scale; $('tfRot').value = tg.rot;
+    $('xVal').textContent = Math.round(tg.x); $('yVal').textContent = Math.round(tg.y);
+    $('scaleVal').textContent = Number(tg.scale).toFixed(2) + 'x'; $('rotVal').textContent = tg.rot + '°';
+  }
+}
+
+function onTransform() {
+  const tg = getTarget(); if (!tg) return;
+  tg.x = +$('tfX').value; tg.y = +$('tfY').value; tg.scale = +$('tfScale').value; tg.rot = +$('tfRot').value;
+  $('xVal').textContent = Math.round(tg.x); $('yVal').textContent = Math.round(tg.y);
+  $('scaleVal').textContent = tg.scale.toFixed(2) + 'x'; $('rotVal').textContent = tg.rot + '°';
+  renderStage();
+}
+
+function toggleFlip() {
+  const tg = getTarget(); if (!tg) return;
+  tg.flip = !tg.flip;
+  renderStage();
+}
+
+function resetSelected() {
+  const tg = getTarget(), t = curType(); if (!tg) return;
+  if (state.selected === 'main') Object.assign(state.main, t.def, { rot: 0, flip: false });
+  else Object.assign(tg, { x: t.w / 2, y: t.h / 2, rot: 0, flip: false, scale: tg.kind === 'text' ? 1 : tg.scale });
+  renderStage(); syncTransformUI();
+}
+
+function removeSelected() {
+  if (!state.selected || state.selected === 'main') return;
+  state.layers = state.layers.filter(l => l.id !== state.selected);
+  selectLayer(null);
+}
+
+function moveLayer(id, dir) {
+  const i = state.layers.findIndex(l => l.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= state.layers.length) return;
+  [state.layers[i], state.layers[j]] = [state.layers[j], state.layers[i]];
+  renderStage(); renderLayerList();
+}
+
+function renderLayerList() {
+  const el = $('layerList'), t = curType(), rows = [];
+  [...state.layers].reverse().forEach(l => rows.push({
+    id: l.id, layer: true,
+    icon: l.kind === 'text' ? '🔤' : '💖',
+    label: l.kind === 'text' ? l.text.replace(/\n/g, ' ').slice(0, 16) : l.label
+  }));
+  if (t.mode) rows.push({ id: 'main', icon: '🧍', label: 'メインキャラ' });
+  if (!rows.length) {
+    el.innerHTML = '<div class="text-[11px] text-atelier-muted py-3 text-center border border-dashed border-atelier-border rounded-xl">まだレイヤーがありません。<br>マイキャラや文字を追加しましょう！</div>';
+    return;
+  }
+  el.innerHTML = rows.map(r => `
+    <div onclick="selectLayer('${r.id}')" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border cursor-pointer ${state.selected === r.id ? 'border-atelier-mint bg-atelier-mint/10' : 'border-atelier-border bg-atelier-bg/70 hover:border-atelier-pink'}">
+      <span class="text-base">${r.icon}</span>
+      <span class="flex-1 min-w-0 truncate text-[11px] text-white">${esc(r.label)}</span>
+      ${r.layer ? `<button onclick="event.stopPropagation();moveLayer('${r.id}',1)" class="text-atelier-muted hover:text-white text-[10px] px-1">▲</button>
+      <button onclick="event.stopPropagation();moveLayer('${r.id}',-1)" class="text-atelier-muted hover:text-white text-[10px] px-1">▼</button>` : ''}
+    </div>`).join('');
+}
+
+/* ---- Stamps ---- */
+function addStamp(design, mode, label) {
+  const t = curType();
+  const base = mode === 'chibi' ? 380 : 360;
+  const target = (t.acrylic ? 0.4 : 0.85) * t.h;
+  const scale = Math.max(0.1, Math.min(4, +(target / base).toFixed(2)));
+  const slot = STAMP_SLOTS[state.layers.filter(l => l.kind === 'stamp').length % STAMP_SLOTS.length];
+  const layer = {
+    id: 'L' + (state.nextLayerId++), kind: 'stamp', label, design: clone(design), mode,
+    x: Math.round(t.w * slot), y: Math.round((t.acrylic ? t.h * 0.42 : t.h / 2) - 20 * scale),
+    scale, rot: 0, flip: false
+  };
+  state.layers.push(layer);
+  selectLayer(layer.id);
+}
+
+function savedCharacters() {
+  return state.saved.filter(c => c.charSvg).sort((a, b) => (b.fav - a.fav) || (b.id - a.id));
+}
+
+function openStampPicker() {
+  const t = curType(), grid = $('stampGrid');
+  const curMode = t.mode || 'full';
+  let html = `<button onclick="stampCurrent()" class="glass-btn rounded-2xl p-2 text-center flex flex-col items-center gap-1 border-atelier-mint/60">
+      <div class="thumb-box w-full h-24 flex items-center justify-center">${uniqueIds(buildCharSvg(state.design, curMode))}</div>
+      <span class="text-[10px] font-bold text-atelier-mint">✨ 今編集中のキャラ</span></button>`;
+  savedCharacters().forEach(c => {
+    html += `<button onclick="stampSaved(${c.id})" class="glass-btn rounded-2xl p-2 text-center flex flex-col items-center gap-1 relative">
+      ${c.fav ? '<span class="absolute top-1 left-2 text-pink-400 text-[11px]">♥</span>' : ''}
+      <div class="thumb-box w-full h-24 flex items-center justify-center">${uniqueIds(c.charSvg)}</div>
+      <span class="text-[10px] font-bold text-white truncate w-full">${esc(c.title)}</span></button>`;
+  });
+  if (!savedCharacters().length) {
+    html += `<div class="col-span-2 text-[11px] text-atelier-muted flex items-center">保存したキャラはまだありません。立ち絵・ミニキャラ・アイコンを作って「作品として保存」すると、ここに並びます。</div>`;
+  }
+  grid.innerHTML = html;
+  $('stampModal').classList.remove('hidden');
+}
+function closeStampPicker() { $('stampModal').classList.add('hidden'); }
+function stampCurrent() { closeStampPicker(); addStamp(state.design, curType().mode || 'full', '編集中のキャラ'); toast('キャンバスに配置しました'); }
+function stampSaved(id) {
+  const c = state.saved.find(x => x.id === id); if (!c) return;
+  closeStampPicker();
+  addStamp(c.snapshot.design, c.mode, c.title);
+  toast('「' + c.title + '」を配置しました');
+}
+
+/* ---- Text ---- */
+function addText(preset) {
+  const t = curType();
+  const txt = (typeof preset === 'string' ? preset : $('textInput').value).trim();
+  if (!txt) { toast('文字を入力してください'); return; }
+  const layer = {
+    id: 'L' + (state.nextLayerId++), kind: 'text', text: txt,
+    x: Math.round(t.w / 2), y: Math.round(t.h * 0.5), scale: 1, rot: 0, flip: false,
+    color: state.textColor, stroke: state.textStroke
+  };
+  state.layers.push(layer);
+  selectLayer(layer.id);
+}
+function onTextInput() {
+  const tg = getTarget();
+  if (tg && tg.kind === 'text') {
+    tg.text = $('textInput').value || ' ';
+    renderStage(); renderLayerList(); syncTransformUI();
+  }
+}
+function onTextColor() {
+  state.textColor = $('textColor').value; state.textStroke = $('textStroke').value;
+  const tg = getTarget();
+  if (tg && tg.kind === 'text') { tg.color = state.textColor; tg.stroke = state.textStroke; renderStage(); }
+}
+function syncTextControls() {
+  const tg = getTarget();
+  if (tg && tg.kind === 'text') {
+    $('textInput').value = tg.text; $('textColor').value = tg.color; $('textStroke').value = tg.stroke;
+    state.textColor = tg.color; state.textStroke = tg.stroke;
+  }
+}
+
+/* =====================================================================
+ *  7. CREATE-TYPE / UI WIRING
+ * ===================================================================== */
+function openTypeModal() {
+  $('typeList').innerHTML = Object.values(CREATE_TYPES).map(t => `
+    <button onclick="chooseType('${t.id}')" class="w-full glass-btn rounded-2xl p-3 flex items-center gap-3 text-left ${state.createType === t.id && state.tab === 'create' ? 'border-atelier-mint' : ''}">
+      <div class="w-14 h-12 flex items-center justify-center shrink-0">
+        <div class="rounded-sm bg-gradient-to-br from-atelier-pink/50 to-atelier-mint/50 border border-white/40" style="aspect-ratio:${t.w}/${t.h};${t.w >= t.h ? 'width:100%' : 'height:100%'}"></div>
+      </div>
+      <div class="min-w-0">
+        <div class="font-bold text-sm text-white">${t.name}</div>
+        <div class="text-[10px] text-atelier-muted">${t.sub}</div>
+      </div>
+    </button>`).join('');
+  $('typeModal').classList.remove('hidden');
+}
+function closeTypeModal() { $('typeModal').classList.add('hidden'); }
+function chooseType(id) { closeTypeModal(); openCreate(id); }
+
+function openCreate(typeId) {
+  if (typeId) setType(typeId);
+  switchTab('create');
+}
+
+function setType(id) {
+  const old = curType(), nt = CREATE_TYPES[id];
+  if (old.w !== nt.w || old.h !== nt.h) {
+    const fx = nt.w / old.w, fy = nt.h / old.h, fs = Math.min(fx, fy);
+    state.layers.forEach(l => { l.x = Math.round(l.x * fx); l.y = Math.round(l.y * fy); l.scale = +(l.scale * fs).toFixed(2); });
+  }
+  state.createType = id;
+  state.main = nt.mode ? { ...nt.def, rot: 0, flip: false } : null;
+  state.selected = nt.mode ? 'main' : null;
+  updateTypeUI();
+}
+
+function updateTypeUI() {
+  const t = curType();
+  $('canvasRatioText').textContent = `${t.name}　${t.ratio}（${t.exportW}×${t.exportH}）`;
+  document.querySelectorAll('.char-only').forEach(el => el.classList.toggle('hidden', !t.mode));
+  $('guideRow').classList.toggle('hidden', !t.guides);
+  $('exprBar').classList.toggle('hidden', !t.mode);
+  $('panelSwitch').classList.toggle('hidden', !t.mode);
+  if (!t.mode) state.panel = 'layers';
+  showPanel(state.panel);
+  renderExprBar();
+  renderTextChips();
+  renderLayerList();
+  syncTransformUI();
+  fitStage();
+  renderStage();
+}
+
+function showPanel(p) {
+  if (!curType().mode) p = 'layers';
+  state.panel = p;
+  $('panelParts').classList.toggle('hidden', p !== 'parts');
+  $('panelLayers').classList.toggle('hidden', p !== 'layers');
+  const on = 'bg-atelier-purple text-white', off = 'text-atelier-muted';
+  $('panelBtnParts').className = 'px-3 py-1 rounded-lg ' + (p === 'parts' ? on : off);
+  $('panelBtnLayers').className = 'px-3 py-1 rounded-lg ' + (p === 'layers' ? on : off);
+  if (p === 'parts') renderParts();
+}
+
+function renderExprBar() {
+  $('exprBar').innerHTML = EXPRESSIONS.map(e =>
+    `<button onclick="setExpression('${e.id}')" class="px-2.5 py-1.5 rounded-xl border text-xs whitespace-nowrap active:scale-95 transition-all ${state.design.expression === e.id ? 'bg-atelier-pink/30 border-atelier-pink text-white' : 'bg-atelier-bg border-atelier-border text-white hover:border-atelier-mint'}">${e.label}</button>`).join('');
+}
+function setExpression(id) { state.design.expression = id; renderExprBar(); renderStage(); }
+
+function renderTextChips() {
+  $('textChips').innerHTML = TEXT_CHIPS.map(c =>
+    `<button onclick="addText(this.dataset.t)" data-t="${esc(c)}" class="px-2 py-1 rounded-full bg-atelier-bg border border-atelier-border text-[10px] text-atelier-muted hover:text-white hover:border-atelier-pink">${esc(c)}</button>`).join('');
+}
+
+function updateColors() {
+  state.design.colors.hair = $('hairColorPicker').value;
+  state.design.colors.eyes = $('eyeColorPicker').value;
+  state.design.colors.outfit = $('outfitColorPicker').value;
+  state.bg = $('bgColorPicker').value;
+  renderStage();
+}
+function updateToggles() {
+  state.showPattern = $('patternChk').checked;
+  state.showGuides = $('guideChk').checked;
+  state.transparentExport = $('transChk').checked;
+  renderStage();
+}
+function syncPickers() {
+  $('hairColorPicker').value = state.design.colors.hair;
+  $('eyeColorPicker').value = state.design.colors.eyes;
+  $('outfitColorPicker').value = state.design.colors.outfit;
+  $('bgColorPicker').value = state.bg;
+  $('patternChk').checked = state.showPattern;
+}
+
+/* ---- Drawers ---- */
+function toggleDrawer(id) {
+  const target = $(id);
+  const isOpen = !target.classList.contains('-translate-x-full') && !target.classList.contains('translate-x-full');
+  closeAllDrawers();
+  if (!isOpen) { target.classList.remove('-translate-x-full', 'translate-x-full'); $('drawerOverlay').classList.remove('hidden'); }
+}
+function closeAllDrawers() {
+  $('leftDrawer').classList.add('-translate-x-full');
+  $('rightDrawer').classList.add('translate-x-full');
+  $('drawerOverlay').classList.add('hidden');
+}
+
+/* ---- Tabs ---- */
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+  $('view-' + tab).classList.remove('hidden');
+  document.querySelectorAll('.nav-tab-btn').forEach(b => { b.classList.remove('text-atelier-pink'); b.classList.add('text-atelier-muted'); });
+  const nav = $('nav-' + tab);
+  if (nav) { nav.classList.remove('text-atelier-muted'); nav.classList.add('text-atelier-pink'); }
+  closeAllDrawers();
+  if (tab === 'create') requestAnimationFrame(() => { fitStage(); renderStage(); });
+  if (tab === 'store') renderStore();
+  if (tab === 'creations') { renderFilterChips(); renderCreations(); }
+}
+
+/* =====================================================================
+ *  8. PARTS PANEL
+ * ===================================================================== */
+function selectCategory(cat) {
+  state.partCat = cat;
+  renderParts();
+}
+
+function renderParts() {
+  const cat = state.partCat, grid = $('partOptionsGrid');
+  const tabs = [...PART_CATEGORIES, { id: 'owned', label: '🎒所持' }, { id: 'favorites', label: '💖推し' }];
+  $('partTabs').innerHTML = tabs.map(c =>
+    `<button onclick="selectCategory('${c.id}')" class="flex-1 min-w-[48px] py-1.5 px-1.5 rounded-xl font-bold text-[11px] whitespace-nowrap text-center ${cat === c.id ? 'bg-atelier-purple text-white' : 'bg-atelier-bg border border-atelier-border text-atelier-muted'}">${c.label}</button>`).join('');
+  $('activePartCategoryName').textContent = cat === 'owned' ? '所持素材' : cat === 'favorites' ? 'お気に入りパーツ' : catLabel(cat);
+
+  let list = [];
+  if (cat === 'owned') list = PART_CATEGORIES.flatMap(c => PART_DEFS[c.id].filter(isOwned).map(p => ({ ...p, realCat: c.id })));
+  else if (cat === 'favorites') list = PART_CATEGORIES.flatMap(c => PART_DEFS[c.id].filter(p => state.favParts.includes(p.id)).map(p => ({ ...p, realCat: c.id })));
+  else list = PART_DEFS[cat].map(p => ({ ...p, realCat: cat }));
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="col-span-full py-8 text-center text-atelier-muted text-xs">${cat === 'favorites' ? 'ハートを押してお気に入り登録しよう！' : '該当するパーツがありません。'}</div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  list.forEach(p => {
+    const owned = isOwned(p), fav = state.favParts.includes(p.id), selected = state.design[p.realCat] === p.id;
+    const btn = document.createElement('button');
+    btn.className = `p-2 rounded-2xl glass-btn flex flex-col items-center justify-center gap-1 text-xs text-white relative ${selected ? 'border-atelier-pink shadow-lg shadow-atelier-pink/30' : ''} ${!owned ? 'opacity-50 grayscale' : ''}`;
+    btn.onclick = () => selectPart(p.realCat, p.id);
+    const icon = p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="w-9 h-9 object-contain">` : `<span class="text-2xl">${p.icon}</span>`;
+    btn.innerHTML = `<span data-fav="${p.id}" class="absolute top-1 left-1.5 text-[12px] ${fav ? 'text-pink-400' : 'text-atelier-muted/40 hover:text-white'}">♥</span>
+      ${!owned ? '<span class="absolute top-1 right-1 text-[9px] bg-slate-900/90 text-amber-300 px-1 rounded-full border border-amber-400/30">🔒</span>' : ''}
+      ${icon}<span class="text-[10px] text-center font-bold leading-tight">${p.name}</span>`;
+    btn.querySelector('[data-fav]').onclick = e => { e.stopPropagation(); toggleFavoritePart(p.id); };
+    grid.appendChild(btn);
+  });
+}
+
+function selectPart(cat, id) {
+  const p = getPart(cat, id);
+  if (!isOwned(p)) { toast('ロック中です！「ストアガチャ」で獲得してね'); return; }
+  state.design[cat] = id;
+  renderParts(); renderStage();
+}
+function toggleFavoritePart(id) {
+  const i = state.favParts.indexOf(id);
+  if (i > -1) state.favParts.splice(i, 1); else state.favParts.push(id);
+  store.set('atelier_favorites', state.favParts);
+  renderParts();
+}
+
+function applyPreset(name) {
+  const pr = PRESETS[name]; if (!pr) return;
+  PART_CATEGORIES.forEach(c => {
+    const pick = pr[c.id].find(id => isOwned(getPart(c.id, id)));
+    if (pick) state.design[c.id] = pick;
+  });
+  Object.assign(state.design.colors, pr.colors);
+  state.design.expression = 'normal';
+  syncPickers();
+  const t = curType();
+  openCreate(t.mode ? null : 'vtuber');
+  if (t.mode) { updateTypeUI(); }
+  showPanel('parts');
+  toast('プリセットを適用しました');
+}
+
+/* =====================================================================
+ *  9. COINS / STORE / GACHA
+ * ===================================================================== */
+function updateCoinDisplay() {
+  $('coinCount').textContent = state.coins;
+  store.set('atelier_coins', state.coins);
+}
+function addBonusCoins() { state.coins += 100; updateCoinDisplay(); toast('ボーナスコイン 100 Coin GET！'); }
+
+function renderStore() {
+  const grid = $('storeItemsGrid'), items = allLockedParts();
+  let n = 0;
+  grid.innerHTML = '';
+  items.forEach(item => {
+    const own = state.unlocked.includes(item.id); if (own) n++;
+    const rc = item.rarity === 'SSR' ? 'bg-amber-400 text-slate-950' : item.rarity === 'SR' ? 'bg-purple-500 text-white' : 'bg-slate-600 text-white';
+    const card = document.createElement('div');
+    card.className = `glass-panel p-3 rounded-2xl border flex flex-col items-center justify-between gap-2 text-center relative ${own ? 'border-atelier-mint/50 bg-atelier-card/80' : 'border-atelier-border bg-atelier-bg/80'}`;
+    card.innerHTML = `
+      <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-black ${rc}">${item.rarity}</span>
+      <div class="text-4xl my-2">${item.imageUrl ? `<img src="${esc(item.imageUrl)}" class="w-12 h-12 object-contain mx-auto" alt="">` : item.icon}</div>
+      <div><div class="font-bold text-xs text-white truncate">${item.name}</div><div class="text-[10px] text-atelier-muted">${catLabel(item.cat)}パーツ</div></div>
+      ${own ? `<span class="w-full py-1 rounded-xl bg-emerald-500/20 text-emerald-400 font-bold text-[10px] border border-emerald-500/30"><i class="fa-solid fa-check"></i> 所持中</span>`
+            : `<button data-buy="${item.id}" class="w-full py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400 text-amber-300 hover:text-black font-bold text-[10px] border border-amber-400/40 transition-all flex items-center justify-center gap-1"><i class="fa-solid fa-coins"></i> 解放 (${item.price})</button>`}`;
+    const b = card.querySelector('[data-buy]');
+    if (b) b.onclick = () => buyItem(item);
+    grid.appendChild(card);
+  });
+  $('unlockedCountText').textContent = `獲得数: ${n} / ${items.length}`;
+}
+
+function unlock(id) {
+  if (!state.unlocked.includes(id)) { state.unlocked.push(id); store.set('atelier_unlocked_parts', state.unlocked); return true; }
+  return false;
+}
+function buyItem(item) {
+  if (state.coins < item.price) { toast('コインが足りません！ヘッダーの「+100」で補給してね'); return; }
+  state.coins -= item.price; unlock(item.id);
+  updateCoinDisplay(); renderStore(); renderParts();
+  toast(`「${item.name}」を解放しました！`);
+}
+
+function weightedPick(items) {
+  const total = items.reduce((s, i) => s + (GACHA_WEIGHTS[i.rarity] || 10), 0);
+  let r = Math.random() * total;
+  for (const i of items) { r -= (GACHA_WEIGHTS[i.rarity] || 10); if (r <= 0) return i; }
+  return items[items.length - 1];
+}
+
+function spinGacha() {
+  if (state.coins < GACHA_COST) { toast('コインが足りません！ヘッダーの「+100」で補給してね'); return; }
+  state.coins -= GACHA_COST; updateCoinDisplay();
+  $('gachaModal').classList.remove('hidden');
+  $('gachaAnimationBox').classList.remove('hidden');
+  $('gachaResultBox').classList.add('hidden');
+  setTimeout(() => {
+    const item = weightedPick(allLockedParts());
+    const isNew = unlock(item.id);
+    if (!isNew) { state.coins += GACHA_DUPE_REFUND; updateCoinDisplay(); }
+    state.lastGacha = item;
+    $('gachaAnimationBox').classList.add('hidden');
+    $('gachaResultBox').classList.remove('hidden');
+    $('gachaRarityBadge').textContent = item.rarity;
+    $('gachaResultIcon').textContent = item.icon;
+    $('gachaResultName').textContent = item.name;
+    $('gachaResultNote').textContent = isNew
+      ? `「つくる」画面の【${catLabel(item.cat)}】に解禁されました！`
+      : `ダブり！ ${GACHA_DUPE_REFUND} コイン返還されました`;
+    renderStore(); renderParts();
+  }, 1400);
+}
+function closeGachaModal() { $('gachaModal').classList.add('hidden'); }
+function useGachaItem() {
+  const it = state.lastGacha;
+  closeGachaModal();
+  if (!it) return;
+  state.design[it.cat] = it.id;
+  state.partCat = it.cat;
+  openCreate(curType().mode ? null : 'vtuber');
+  updateTypeUI();
+  showPanel('parts');
+}
+
+/* =====================================================================
+ *  10. SAVE / GALLERY
+ * ===================================================================== */
+function saveToCreations() {
+  const t = curType();
+  const n = state.saved.filter(c => c.type === t.id).length + 1;
+  const item = {
+    id: Date.now(), type: t.id, title: `${t.name} #${n}`,
+    date: new Date().toLocaleDateString('ja-JP'), fav: true,
+    mode: t.mode || null,
+    thumbSvg: buildStageSvg({ thumb: true }),
+    charSvg: t.mode ? buildCharSvg(state.design, t.mode) : null,
+    snapshot: {
+      type: t.id, design: clone(state.design), bg: state.bg, showPattern: state.showPattern,
+      main: state.main ? clone(state.main) : null, layers: clone(state.layers), nextLayerId: state.nextLayerId
+    }
+  };
+  state.saved.unshift(item);
+  if (store.set('atelier_creations_v3', state.saved)) toast('💖 「' + item.title + '」を保存しました！');
+  else state.saved.shift();
+}
+
+function renderFilterChips() {
+  const chips = [{ id: 'all', label: 'すべて' }, { id: 'fav', label: '💖 お気に入り' }, ...Object.values(CREATE_TYPES).map(t => ({ id: t.id, label: t.name }))];
+  $('filterChips').innerHTML = chips.map(c =>
+    `<button onclick="filterCreations('${c.id}')" class="px-3 py-1 rounded-full font-bold text-xs whitespace-nowrap ${state.savedFilter === c.id ? 'bg-atelier-pink text-white' : 'bg-atelier-card border border-atelier-border text-atelier-muted hover:text-white'}">${c.label}</button>`).join('');
+}
+function filterCreations(id) { state.savedFilter = id; renderFilterChips(); renderCreations(); }
+
+function renderCreations() {
+  const grid = $('creationsGalleryGrid'); if (!grid) return;
+  const q = $('creationSearch').value.trim().toLowerCase();
+  const list = state.saved.filter(c => {
+    if (state.savedFilter === 'fav' && !c.fav) return false;
+    if (!['all', 'fav'].includes(state.savedFilter) && c.type !== state.savedFilter) return false;
+    if (q && !(c.title + CREATE_TYPES[c.type].name).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (!list.length) {
+    grid.innerHTML = '<div class="col-span-full py-12 text-center text-atelier-muted text-xs">該当する作品はありません。「つくる」から作成してみましょう！</div>';
+    return;
+  }
+  grid.innerHTML = list.map(c => {
+    const t = CREATE_TYPES[c.type];
+    return `<div class="glass-panel p-3 rounded-2xl border border-atelier-border flex flex-col gap-2 hover:border-atelier-pink transition-all">
+      <div class="h-36 bg-atelier-bg rounded-xl flex items-center justify-center overflow-hidden relative border border-atelier-border">
+        <div class="thumb-box" style="aspect-ratio:${t.w}/${t.h};width:min(100%, ${144 * t.w / t.h}px)">${uniqueIds(c.thumbSvg)}</div>
+        <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-atelier-card/90 border border-atelier-border text-[9px] text-atelier-mint font-bold">${t.name}</span>
+        <button onclick="toggleFavCreation(${c.id})" class="absolute top-1 left-1.5 text-base ${c.fav ? 'text-pink-400' : 'text-atelier-muted/50 hover:text-white'}">♥</button>
+      </div>
+      <div><h4 class="font-bold text-xs text-white truncate">${esc(c.title)}</h4><p class="text-[10px] text-atelier-muted">${c.date}</p></div>
+      <div class="flex items-center gap-1 pt-1 border-t border-atelier-border">
+        <button onclick="openCreation(${c.id})" class="flex-1 py-1 rounded-lg bg-atelier-mint/20 text-atelier-mint hover:bg-atelier-mint hover:text-black text-[10px] font-bold transition-colors">開く</button>
+        <button onclick="downloadSaved(${c.id})" class="flex-1 py-1 rounded-lg bg-atelier-pink/20 text-atelier-pink hover:bg-atelier-pink hover:text-white text-[10px] font-bold transition-colors">DL</button>
+        <button onclick="deleteCreation(${c.id})" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white text-[10px] transition-colors"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleFavCreation(id) {
+  const c = state.saved.find(x => x.id === id); if (!c) return;
+  c.fav = !c.fav; store.set('atelier_creations_v3', state.saved); renderCreations();
+}
+function deleteCreation(id) {
+  if (!confirm('この作品を削除しますか？')) return;
+  state.saved = state.saved.filter(c => c.id !== id);
+  store.set('atelier_creations_v3', state.saved); renderCreations();
+}
+function openCreation(id) {
+  const c = state.saved.find(x => x.id === id); if (!c) return;
+  const s = c.snapshot;
+  state.createType = s.type;
+  state.design = clone(s.design);
+  state.bg = s.bg; state.showPattern = s.showPattern;
+  state.main = s.main ? clone(s.main) : null;
+  state.layers = clone(s.layers);
+  state.nextLayerId = s.nextLayerId || (state.layers.length + 1);
+  state.selected = state.main ? 'main' : null;
+  syncPickers();
+  switchTab('create');
+  updateTypeUI();
+  toast('「' + c.title + '」を開きました');
+}
+
+/* =====================================================================
+ *  11. EXPORT
+ * ===================================================================== */
+function toDataUrl(u) {
+  return new Promise((res, rej) => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext('2d').drawImage(im, 0, 0);
+      try { res(c.toDataURL('image/png')); } catch (e) { rej(e); }
+    };
+    im.onerror = rej; im.src = u;
+  });
+}
+async function inlineImages(svg) {
+  const urls = [...new Set([...svg.matchAll(/<image[^>]*\shref="([^"]+)"/g)].map(m => m[1]))].filter(u => !u.startsWith('data:'));
+  for (const u of urls) {
+    try { const data = await toDataUrl(u.replace(/&amp;/g, '&')); svg = svg.split(`href="${u}"`).join(`href="${data}"`); }
+    catch (e) { console.warn('画像を読み込めませんでした:', u); toast('一部のパーツ画像を読み込めませんでした'); }
+  }
+  return svg;
+}
+function svgToBlob(svg, W, H) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').drawImage(img, 0, 0, W, H);
+      c.toBlob(b => b ? res(b) : rej(new Error('toBlob failed')), 'image/png');
+    };
+    img.onerror = () => rej(new Error('SVG render failed'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function renderPngBlob(transparent) {
+  const t = curType();
+  const svg = await inlineImages(buildStageSvg({ transparent, exportSize: [t.exportW, t.exportH] }));
+  return svgToBlob(svg, t.exportW, t.exportH);
+}
+
+async function exportPNG() {
+  const t = curType();
+  try {
+    toast('書き出し中...');
+    const blob = await renderPngBlob(state.transparentExport);
+    downloadBlob(blob, `Atelier_${t.id}_${Date.now()}.png`);
+    toast('PNGを書き出しました！');
+  } catch (e) { console.error(e); toast('書き出しに失敗しました'); }
+}
+
+async function downloadSaved(id) {
+  const c = state.saved.find(x => x.id === id); if (!c) return;
+  const t = CREATE_TYPES[c.type];
+  try {
+    const svg = await inlineImages(c.thumbSvg.replace('<svg ', `<svg width="${t.exportW}" height="${t.exportH}" `));
+    downloadBlob(await svgToBlob(svg, t.exportW, t.exportH), `Atelier_${c.type}_${c.id}.png`);
+  } catch (e) { console.error(e); toast('書き出しに失敗しました'); }
+}
+
+async function exportExpressionPack() {
+  const t = curType(); if (!t.mode) return;
+  const original = state.design.expression;
+  try {
+    toast('表情パックを作成中...');
+    const files = [];
+    for (const ex of EXPRESSIONS) {
+      state.design.expression = ex.id;
+      files.push({ name: `expr_${ex.id}.png`, blob: await renderPngBlob(true) });
+    }
+    state.design.expression = original;
+    if (window.JSZip) {
+      const zip = new JSZip();
+      files.forEach(f => zip.file(f.name, f.blob));
+      downloadBlob(await zip.generateAsync({ type: 'blob' }), `Atelier_expression_pack_${Date.now()}.zip`);
+    } else {
+      files.forEach((f, i) => setTimeout(() => downloadBlob(f.blob, f.name), i * 400));
+    }
+    toast('表情6種を書き出しました！');
+  } catch (e) { console.error(e); state.design.expression = original; toast('書き出しに失敗しました'); }
+}
+
+/* =====================================================================
+ *  12. MODALS / INIT
+ * ===================================================================== */
+function openTutorialModal() { $('tutorialModal').classList.remove('hidden'); }
+function closeTutorialModal() { $('tutorialModal').classList.add('hidden'); }
+
+window.addEventListener('DOMContentLoaded', () => {
+  updateCoinDisplay();
+  syncPickers();
+  renderFilterChips();
+  renderStore();
+  renderCreations();
+  updateTypeUI();
+  switchTab('home');
+  new ResizeObserver(() => fitStage()).observe($('stageWrap'));
+  window.addEventListener('resize', fitStage);
+});
+</script>
+</body>
+</html>
